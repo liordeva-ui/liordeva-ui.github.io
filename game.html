@@ -94,6 +94,12 @@
     color:#fff; text-shadow:0 0 24px #f5c542, 0 4px 0 #b3001b, 0 8px 28px #000; animation:heroZoom .55s ease-out; }
   #heroBanner .stars { font-size:clamp(1.4rem,6vw,2.6rem); color:#f5c542; animation:heroZoom .55s ease-out; }
   @keyframes heroZoom { from { transform:scale(.4) rotate(-4deg); opacity:0; } to { transform:scale(1) rotate(0); opacity:1; } }
+  #thunderBanner { position:fixed; inset:0; z-index:70; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; text-align:center; padding:24px; pointer-events:none;
+    background:radial-gradient(circle at 50% 45%, rgba(255,140,0,.38), rgba(4,20,80,.9) 72%); }
+  #thunderBanner .big { font-size:clamp(1.9rem,8.5vw,4.2rem); font-weight:900; letter-spacing:.02em; line-height:1.08;
+    color:#fff; text-shadow:0 0 24px #ffb300, 0 4px 0 #e65100, 0 8px 28px #000; animation:heroZoom .55s ease-out; }
+  #thunderBanner .stars { font-size:clamp(1.4rem,6vw,2.6rem); color:#ffb300; animation:heroZoom .55s ease-out; }
   #goldDot { position:fixed; right:14px; top:calc(env(safe-area-inset-top, 0px) + 96px); width:14px; height:14px;
     border-radius:50%; background:radial-gradient(circle at 35% 35%, #ffe9a8, #b8860b); z-index:26; cursor:pointer;
     box-shadow:0 0 8px rgba(245,197,66,.8); }
@@ -131,6 +137,12 @@
   <div class="stars">★ ★ ★</div>
   <div class="big">KID DANGER<br>AND<br>CAPTAIN MAN<br>ARE HERE!</div>
   <div class="stars">★ ★ ★</div>
+</div>
+
+<div id="thunderBanner" class="hidden">
+  <div class="stars">⚡ ⚡ ⚡</div>
+  <div class="big">THE<br>THUNDERMANS<br>ARE HERE!</div>
+  <div class="stars">⚡ ⚡ ⚡</div>
 </div>
 
 <div id="welcome">
@@ -207,6 +219,7 @@ let camYaw = 0, camPitch = -0.04;
 const keys = {};
 const joyVec = {x:0, y:0};
 let running = false, playTime = 0, heroTimer = 120, heroActive = false;
+let thunderTimer = 180, thunderActive = false;
 let spawnTimer = 3;
 const customers = [];
 const pending = []; // {product, qty, at}
@@ -579,6 +592,11 @@ function makePerson(o){
   }
   const torso=cyl(0.34,0.3,0.82,o.top,0,1.3,0,g,16); torso.scale.z=0.72;
   if(o.chest){ const ch=cyl(0.36,0.33,0.52,o.chest,0,1.45,0,g,16); ch.scale.z=0.74; }
+  if(o.cape){ const cape=box(0.62,1.25,0.06,o.cape,0,1.05,-0.3,g); cape.rotation.x=0.12; }
+  if(o.tLogo){
+    box(0.34,0.11,0.04,0xffb300,0,1.56,0.28,g);
+    box(0.11,0.36,0.04,0xff8f00,0,1.38,0.28,g);
+  }
   if(o.stripe){ box(0.05,0.78,0.03,o.stripe,0,1.3,0.26,g); }
   if(o.straps){
     [-0.2,0.2].forEach(x=>{ const st=box(0.1,0.62,0.03,0xc0c6ce,x,1.42,0.27,g); st.rotation.z=x>0?0.25:-0.25; });
@@ -878,6 +896,78 @@ function updateHeroes(dt){
   }
 }
 
+/* ---------- The Thundermans (Max & Phoebe) ---------- */
+function spawnThundermans(){
+  if (thunderActive) return;
+  thunderActive = true;
+  const banner = document.getElementById("thunderBanner");
+  banner.classList.remove("hidden");
+  setTimeout(() => banner.classList.add("hidden"), 2800);
+  const suit = {top:0x1565d8, chest:0x0a2a6b, sleeve:0x1565d8, pants:0x1565d8,
+    shoes:0x22222c, cape:0xff7a00, tLogo:true, belt:true};
+  const max = makePerson(Object.assign({}, suit, {skin:0xf2c79b, hair:0x5a3a1a}));
+  const phoebe = makePerson(Object.assign({}, suit, {skin:0xf6cfae, hair:0x6b4423, longHair:true}));
+  max.group.position.set(-1.1, 0, SHOP_D/2 + 7);
+  phoebe.group.position.set(1.1, 0, SHOP_D/2 + 7);
+  scene.add(max.group, phoebe.group);
+  // zwei vollste Regale finden
+  const targets = S.shelves.map((sh,i) => ({i, qty:sh.qty}))
+    .filter(x => x.qty > 0).sort((a,b) => b.qty - a.qty).slice(0,2).map(x => x.i);
+  const t0 = targets.length ? shelfPos(targets[0]) : {x:-0.85, z:-2};
+  const t1 = targets.length > 1 ? shelfPos(targets[1]) : t0;
+  thunder = {max, phoebe, state:"enter", shelves:targets,
+    tx0:t0.x - (targets.length > 1 ? 0 : 0.85), tz0:t0.z + 1.9,
+    tx1:t1.x + (targets.length > 1 ? 0 : 0.85), tz1:t1.z + 1.9, waitTime:0};
+}
+let thunder = null;
+function updateThundermans(dt){
+  if (!thunder) return;
+  const h = thunder;
+  if (h.state === "enter"){
+    const a = moveToward(h.max, h.tx0, h.tz0, 3.4, dt);
+    const b = moveToward(h.phoebe, h.tx1, h.tz1, 3.4, dt);
+    if (a && b){ h.max.group.rotation.y = Math.PI; h.phoebe.group.rotation.y = Math.PI;
+      h.state = "buy"; h.waitTime = 1.6; }
+  } else if (h.state === "buy"){
+    animatePerson(h.max, false, dt); animatePerson(h.phoebe, false, dt);
+    h.waitTime -= dt;
+    if (h.waitTime <= 0){
+      let money = 0, count = 0;
+      h.shelves.forEach(idx => {
+        const shelf = S.shelves[idx];
+        if (shelf && shelf.qty > 0 && shelf.product){
+          count += shelf.qty;
+          money += shelf.qty * prod(shelf.product).sell;
+          shelf.qty = 0; shelf.product = null;
+        }
+      });
+      if (count > 0){
+        S.money += money; S.sales += 1;
+        addXp(1000 * count);
+        toast("⚡ The Thundermans haben " + (h.shelves.length > 1 ? "zwei Regale" : "ein Regal") +
+              " leer gekauft! +" + fmt(money) + " · +" + (1000*count).toLocaleString("de-CH") + " XP");
+      } else {
+        toast("⚡ The Thundermans waren da – aber die Regale waren leer!");
+      }
+      refreshBottles(); save(); updateHud();
+      h.state = "wave"; h.waitTime = 2.2;
+      h.max.group.rotation.y = 0; h.phoebe.group.rotation.y = 0;
+    }
+  } else if (h.state === "wave"){
+    animatePerson(h.max, false, dt, true);
+    animatePerson(h.phoebe, false, dt, true);
+    h.waitTime -= dt;
+    if (h.waitTime <= 0) h.state = "leave";
+  } else if (h.state === "leave"){
+    const a = moveToward(h.max, -1.1, SHOP_D/2 + 8, 3.6, dt);
+    const b = moveToward(h.phoebe,  1.1, SHOP_D/2 + 8, 3.6, dt);
+    if (a && b){
+      scene.remove(h.max.group, h.phoebe.group);
+      thunder = null; thunderActive = false;
+    }
+  }
+}
+
 /* ================= Panels ================= */
 let openPanel = null;
 function closePanel(){
@@ -949,6 +1039,7 @@ function renderPanel(){
       💵 <b>Kassieren:</b> Wenn ein Kunde an der Kasse wartet. Manche kaufen 1, manche 3–4 Parfüms. Pro Verkauf +1'000 XP.<br>
       ⭐ <b>Level 1–10:</b> Jedes Level schaltet teurere Parfüms frei. Auf Level 10 gibt es einmalig CHF 100'000 Bonus.<br>
       🦸 <b>Spezial-Event:</b> Alle 2 Minuten kommen Kid Danger und Captain Man und kaufen ein ganzes Regal leer!<br>
+      ⚡ <b>Spezial-Event:</b> Alle 3 Minuten kommen The Thundermans und kaufen zwei Regale leer!<br>
       💾 Dein Spielstand wird automatisch auf diesem Gerät gespeichert.</p>
       <button class="btn" style="width:100%" onclick="resetSave()">🗑️ Spielstand löschen und neu starten</button>`;
   } else if (openPanel === "admin"){
@@ -1139,6 +1230,7 @@ function loop(){
     updatePlayer(dt);
     updateCustomers(dt);
     updateHeroes(dt);
+    updateThundermans(dt);
     // Lieferungen
     for (let i = pending.length-1; i >= 0; i--){
       if (playTime >= pending[i].at){
@@ -1162,6 +1254,12 @@ function loop(){
     if (heroTimer <= 0){
       heroTimer = 120;
       spawnHeroes();
+    }
+    // Thundermans-Event alle 3 Minuten Spielzeit
+    thunderTimer -= dt;
+    if (thunderTimer <= 0){
+      thunderTimer = 180;
+      spawnThundermans();
     }
   }
   // Ego-Perspektive: Kamera auf Augenhöhe, Blick per Ziehen/Wischen
