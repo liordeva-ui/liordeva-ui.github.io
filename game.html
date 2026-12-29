@@ -100,6 +100,16 @@
   #thunderBanner .big { font-size:clamp(1.9rem,8.5vw,4.2rem); font-weight:900; letter-spacing:.02em; line-height:1.08;
     color:#fff; text-shadow:0 0 24px #ffb300, 0 4px 0 #e65100, 0 8px 28px #000; animation:heroZoom .55s ease-out; }
   #thunderBanner .stars { font-size:clamp(1.4rem,6vw,2.6rem); color:#ffb300; animation:heroZoom .55s ease-out; }
+  /* ---------- Event-Timer (KD / TH) ---------- */
+  #eventTimers { position:fixed; left:8px; top:calc(env(safe-area-inset-top, 0px) + 112px); z-index:21;
+    display:flex; flex-direction:column; gap:6px; pointer-events:none; }
+  .eventTimer { display:flex; align-items:center; gap:6px; padding:4px 9px 4px 4px; border-radius:999px;
+    background:rgba(23,16,43,.82); border:1px solid rgba(255,255,255,.35); backdrop-filter: blur(4px);
+    font-weight:800; font-size:.78rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .eventTimer .tag { border-radius:999px; padding:2px 7px; font-size:.72rem; letter-spacing:.04em; color:#fff; }
+  #kdTimer .tag { background:linear-gradient(135deg,#d90429,#1d4ed8); }
+  #thTimer .tag { background:linear-gradient(135deg,#1d4ed8,#f97316); }
+  .eventTimer.soon { border-color:#f5c542; box-shadow:0 0 10px rgba(245,197,66,.55); }
   #goldDot { position:fixed; right:14px; top:calc(env(safe-area-inset-top, 0px) + 96px); width:14px; height:14px;
     border-radius:50%; background:radial-gradient(circle at 35% 35%, #ffe9a8, #b8860b); z-index:26; cursor:pointer;
     box-shadow:0 0 8px rgba(245,197,66,.8); }
@@ -117,6 +127,10 @@
 </div>
 <div id="xpbar" class="hidden"><div id="xpfill"></div></div>
 <div id="goal" class="hidden"></div>
+<div id="eventTimers" class="hidden">
+  <div class="eventTimer" id="kdTimer" title="Kid Danger &amp; Captain Man kommen alle 2 Minuten"><span class="tag">KD</span><span id="kdTime">2:00</span></div>
+  <div class="eventTimer" id="thTimer" title="The Thundermans kommen alle 3 Minuten"><span class="tag">TH</span><span id="thTime">3:00</span></div>
+</div>
 <div id="goldDot" class="hidden" title=""></div>
 <button id="bonusBtn" class="btn gold hidden">🎁 CHF 100'000 Bonus abholen</button>
 
@@ -690,6 +704,28 @@ function addXp(amount){
     if (after >= 10 && !S.bonusClaimed) document.getElementById("bonusBtn").classList.remove("hidden");
   }
 }
+/* Event-Countdowns: zeigen direkt heroTimer/thunderTimer (echte Event-Timer).
+   Während die Helden im Shop sind steht „jetzt“, danach läuft der
+   Countdown bis zum nächsten Besuch weiter. */
+function fmtCountdown(sec){
+  const s = Math.max(0, Math.ceil(sec));
+  return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
+}
+let kdShown = "", thShown = "";
+function updateEventTimers(){
+  const kd = heroActive ? "jetzt" : fmtCountdown(heroTimer);
+  if (kd !== kdShown){
+    kdShown = kd;
+    document.getElementById("kdTime").textContent = kd;
+    document.getElementById("kdTimer").classList.toggle("soon", heroActive || heroTimer <= 10);
+  }
+  const th = thunderActive ? "jetzt" : fmtCountdown(thunderTimer);
+  if (th !== thShown){
+    thShown = th;
+    document.getElementById("thTime").textContent = th;
+    document.getElementById("thTimer").classList.toggle("soon", thunderActive || thunderTimer <= 10);
+  }
+}
 function updateHud(){
   document.getElementById("hudMoney").textContent = fmt(S.money);
   const lvl = levelOf(S.xp);
@@ -1193,7 +1229,7 @@ document.getElementById("startBtn").addEventListener("click", startGame);
 /* ================= Haupt-Schleife ================= */
 function startGame(){
   document.getElementById("welcome").classList.add("hidden");
-  ["hud","xpbar","goal","nav","joy","goldDot"].forEach(id =>
+  ["hud","xpbar","goal","eventTimers","nav","joy","goldDot"].forEach(id =>
     document.getElementById(id).classList.remove("hidden"));
   if (!S.started){ S.started = true; save(); }
   if (S.expansions.light){
@@ -1202,6 +1238,7 @@ function startGame(){
   }
   running = true;
   updateHud();
+  updateEventTimers();
   if (shelfTotal() === 0 && warehouseUsed() === 0)
     toast("Willkommen! Bestelle zuerst Parfüms mit 🖥️ Bestellen.");
 }
@@ -1261,6 +1298,7 @@ function loop(){
       thunderTimer = 180;
       spawnThundermans();
     }
+    updateEventTimers();
   }
   // Ego-Perspektive: Kamera auf Augenhöhe, Blick per Ziehen/Wischen
   camera.position.set(player.position.x, 1.68, player.position.z);
