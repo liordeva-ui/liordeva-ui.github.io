@@ -1125,7 +1125,7 @@ function updatePlayer(dt){
   if (len > 0.12){
     ix /= Math.max(1, len); iz /= Math.max(1, len);
     const sin = Math.sin(camYaw), cos = Math.cos(camYaw);
-    const wx = ix * cos - iz * sin, wz = -ix * sin - iz * cos;
+    const wx = ix * cos + iz * sin, wz = -ix * sin + iz * cos;
     const speed = 5.2;
     player.position.x = Math.max(-SHOP_W/2 + 0.7, Math.min(SHOP_W/2 - 0.7, player.position.x + wx * speed * dt));
     player.position.z = Math.max(-SHOP_D/2 + 0.7, Math.min(SHOP_D/2 - 0.7, player.position.z + wz * speed * dt));
