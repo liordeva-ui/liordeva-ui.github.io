@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>LSD Game – Parfüm Shop Simulator</title>
+<meta name="description" content="LSD Game direkt online spielen: Baue dein Parfüm-Imperium auf, bediene Kunden, sammle XP und steige bis Level 10 auf.">
+<meta name="theme-color" content="#17102b">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#17102b;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:#fff; }
+  #scene { position:fixed; inset:0; }
+  #scene canvas { display:block; }
+  .hidden { display:none !important; }
+
+  /* ---------- HUD ---------- */
+  #hud { position:fixed; top:calc(env(safe-area-inset-top, 0px) + 8px); left:8px; right:8px;
+    display:flex; gap:6px; justify-content:center; flex-wrap:wrap; z-index:20; pointer-events:none; }
+  .pill { background:rgba(23,16,43,.82); border:1px solid rgba(196,181,253,.45); border-radius:999px;
+    padding:6px 12px; font-weight:800; font-size:.86rem; white-space:nowrap; backdrop-filter: blur(4px); }
+  .pill small { color:#cbbcff; font-weight:700; }
+  #xpbar { position:fixed; top:calc(env(safe-area-inset-top, 0px) + 46px); left:50%; transform:translateX(-50%);
+    width:min(420px, 78vw); height:10px; border-radius:999px; background:rgba(255,255,255,.18);
+    border:1px solid rgba(196,181,253,.5); z-index:20; overflow:hidden; }
+  #xpfill { height:100%; width:0%; background:linear-gradient(90deg,#7c3aed,#f5c542); transition:width .4s; }
+  #goal { position:fixed; top:calc(env(safe-area-inset-top, 0px) + 60px); left:50%; transform:translateX(-50%);
+    z-index:20; font-size:.8rem; font-weight:700; color:#e9e2ff; text-shadow:0 1px 6px #000; text-align:center;
+    width:min(560px,94vw); pointer-events:none; }
+
+  /* ---------- Bottom nav ---------- */
+  #nav { position:fixed; left:8px; right:8px; bottom:calc(env(safe-area-inset-bottom, 0px) + 8px);
+    display:flex; gap:6px; justify-content:center; z-index:30; }
+  #nav button, .btn { border:0; border-radius:14px; padding:12px 14px; font-weight:800; font-size:.95rem;
+    background:rgba(76,49,145,.92); color:#fff; cursor:pointer; border:1px solid rgba(196,181,253,.5); }
+  #nav button:active, .btn:active { transform:scale(.97); }
+  #nav button { flex:1; max-width:150px; }
+  #cashBtn { background:linear-gradient(135deg,#b8860b,#f5c542); color:#241a00; border-color:#ffe9a8; }
+  #cashBtn:disabled { opacity:.45; }
+  .btn:disabled { opacity:.45; cursor:default; }
+  .btn.gold { background:linear-gradient(135deg,#b8860b,#f5c542); color:#241a00; }
+  .btn.small { padding:7px 10px; font-size:.85rem; border-radius:10px; }
+
+  /* ---------- Joystick ---------- */
+  #joy { position:fixed; left:18px; bottom:calc(env(safe-area-inset-bottom, 0px) + 76px); width:112px; height:112px;
+    border-radius:50%; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.35); z-index:25;
+    touch-action:none; }
+  #joyKnob { position:absolute; left:50%; top:50%; width:48px; height:48px; border-radius:50%;
+    background:rgba(196,181,253,.85); transform:translate(-50%,-50%); pointer-events:none; }
+
+  /* ---------- Panels ---------- */
+  .overlay { position:fixed; inset:0; background:rgba(10,6,24,.72); z-index:40; display:flex;
+    align-items:flex-end; justify-content:center; }
+  @media (min-width:700px){ .overlay{ align-items:center; } }
+  .panel { background:linear-gradient(160deg,#2a1b52,#17102b); border:1px solid rgba(196,181,253,.5);
+    border-radius:22px 22px 0 0; width:min(640px,100%); max-height:86vh; overflow-y:auto; padding:18px 16px 26px; }
+  @media (min-width:700px){ .panel{ border-radius:22px; } }
+  .panel h2 { margin:2px 0 4px; font-size:1.35rem; }
+  .panel .sub { color:#cfc4f2; margin:0 0 12px; font-size:.92rem; }
+  .row { display:flex; gap:10px; align-items:center; background:rgba(255,255,255,.06);
+    border:1px solid rgba(196,181,253,.25); border-radius:16px; padding:10px 12px; margin-bottom:8px; }
+  .row .grow { flex:1; min-width:0; }
+  .row .name { font-weight:800; }
+  .row .meta { color:#cfc4f2; font-size:.83rem; }
+  .bottle { width:26px; height:40px; border-radius:6px 6px 8px 8px; flex:none; position:relative;
+    box-shadow: inset 0 -8px 12px rgba(0,0,0,.35), inset 3px 0 6px rgba(255,255,255,.35); }
+  .bottle::before { content:""; position:absolute; top:-8px; left:50%; transform:translateX(-50%);
+    width:12px; height:9px; border-radius:3px; background:linear-gradient(180deg,#ffe9a8,#b8860b); }
+  .locked { opacity:.55; }
+  .closeRow { display:flex; justify-content:space-between; align-items:center; }
+  input[type=password], input[type=text], input[type=number] { width:100%; padding:12px; border-radius:12px;
+    border:1px solid rgba(196,181,253,.6); background:rgba(0,0,0,.35); color:#fff; font-size:1rem; margin:8px 0; }
+
+  /* ---------- Welcome ---------- */
+  #welcome { position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 50% 30%, rgba(124,58,237,.55), rgba(10,6,24,.88) 70%); padding:20px; }
+  #welcome .card { text-align:center; max-width:520px; }
+  #welcome h1 { font-size:clamp(2rem,8vw,3.4rem); margin:10px 0 6px; line-height:1.05; }
+  #welcome h1 span { color:#f5c542; }
+  #welcome p { color:#e3dbff; font-size:1.05rem; line-height:1.5; }
+  #startBtn { font-size:1.25rem; padding:16px 38px; border-radius:18px; margin-top:14px; }
+  .backLink { display:inline-block; margin-top:16px; color:#cbbcff; font-weight:700; text-decoration:none; }
+
+  /* ---------- Toast / banner ---------- */
+  #toast { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom, 0px) + 140px);
+    transform:translateX(-50%) translateY(16px); background:rgba(23,16,43,.92);
+    border:1px solid rgba(245,197,66,.7); color:#fff; font-weight:800; padding:10px 16px; border-radius:999px;
+    z-index:50; opacity:0; transition:.25s; pointer-events:none; text-align:center; max-width:92vw; font-size:.92rem; }
+  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  #heroBanner { position:fixed; inset:0; z-index:70; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; text-align:center; padding:24px; pointer-events:none;
+    background:radial-gradient(circle at 50% 45%, rgba(245,197,66,.35), rgba(10,6,60,.88) 72%); }
+  #heroBanner .big { font-size:clamp(1.9rem,8.5vw,4.2rem); font-weight:900; letter-spacing:.02em; line-height:1.08;
+    color:#fff; text-shadow:0 0 24px #f5c542, 0 4px 0 #b3001b, 0 8px 28px #000; animation:heroZoom .55s ease-out; }
+  #heroBanner .stars { font-size:clamp(1.4rem,6vw,2.6rem); color:#f5c542; animation:heroZoom .55s ease-out; }
+  @keyframes heroZoom { from { transform:scale(.4) rotate(-4deg); opacity:0; } to { transform:scale(1) rotate(0); opacity:1; } }
+  #goldDot { position:fixed; right:14px; top:calc(env(safe-area-inset-top, 0px) + 96px); width:14px; height:14px;
+    border-radius:50%; background:radial-gradient(circle at 35% 35%, #ffe9a8, #b8860b); z-index:26; cursor:pointer;
+    box-shadow:0 0 8px rgba(245,197,66,.8); }
+  #bonusBtn { position:fixed; right:12px; bottom:calc(env(safe-area-inset-bottom, 0px) + 76px); z-index:28; }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+
+<div id="hud" class="hidden">
+  <span class="pill">💰 <span id="hudMoney">CHF 5'000</span></span>
+  <span class="pill">⭐ <small>Level</small> <span id="hudLevel">1</span></span>
+  <span class="pill">✨ <span id="hudXp">0</span> <small>XP</small></span>
+  <span class="pill">🛒 <span id="hudSales">0</span></span>
+</div>
+<div id="xpbar" class="hidden"><div id="xpfill"></div></div>
+<div id="goal" class="hidden"></div>
+<div id="goldDot" class="hidden" title=""></div>
+<button id="bonusBtn" class="btn gold hidden">🎁 CHF 100'000 Bonus abholen</button>
+
+<div id="joy" class="hidden"><div id="joyKnob"></div></div>
+
+<nav id="nav" class="hidden">
+  <button data-panel="order">🖥️ Bestellen</button>
+  <button data-panel="storage">📦 Lager</button>
+  <button id="cashBtn" disabled>💵 Kassieren</button>
+  <button data-panel="expand">🏪 Ausbau</button>
+  <button data-panel="help">❓ Hilfe</button>
+</nav>
+
+<div id="panelWrap" class="overlay hidden"><div class="panel" id="panel"></div></div>
+<div id="toast"></div>
+
+<div id="heroBanner" class="hidden">
+  <div class="stars">★ ★ ★</div>
+  <div class="big">KID DANGER<br>AND<br>CAPTAIN MAN<br>ARE HERE!</div>
+  <div class="stars">★ ★ ★</div>
+</div>
+
+<div id="welcome">
+  <div class="card">
+    <div style="font-size:3rem">🧴</div>
+    <h1>Herzlich willkommen<br><span>— LSD Game</span></h1>
+    <p>Baue dein Parfüm-Imperium auf: Bestelle Parfüms am Computer, fülle die Regale,
+       bediene Kunden und steige bis Level 10 auf. Pro Verkauf gibt es 1'000 XP!</p>
+    <button id="startBtn" class="btn gold">▶ Spiel starten</button><br>
+    <a class="backLink" href="index.html">← Zurück zu Lioris Games</a>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+/* ================= Daten ================= */
+const PRODUCTS = [
+  {id:"citrus",  name:"Citrus Fresh",                 brand:"No Name",                 level:1,  buy:55,    sell:100,    color:0xf7d154},
+  {id:"vanilla", name:"Vanilla Dream",                brand:"No Name",                 level:1,  buy:70,    sell:130,    color:0xf3e5c0},
+  {id:"ocean",   name:"Ocean Blue",                   brand:"Lattafa",                 level:2,  buy:120,   sell:210,    color:0x2e7fd9},
+  {id:"amber",   name:"Amber Night",                  brand:"Lattafa",                 level:2,  buy:160,   sell:280,    color:0xb35c1e},
+  {id:"lebeau",  name:"Le Beau",                      brand:"Jean Paul Gaultier",      level:3,  buy:320,   sell:560,    color:0x14665a},
+  {id:"born",    name:"Born in Roma",                 brand:"Valentino",               level:3,  buy:380,   sell:660,    color:0xd94f70},
+  {id:"sauvage", name:"Sauvage",                      brand:"Dior",                    level:4,  buy:650,   sell:1150,   color:0x27324d},
+  {id:"libre",   name:"Libre",                        brand:"Yves Saint Laurent",      level:4,  buy:720,   sell:1280,   color:0xe8b13c},
+  {id:"stronger",name:"Stronger With You",            brand:"Emporio Armani",          level:5,  buy:1250,  sell:2200,   color:0x6e3b1f},
+  {id:"eros",    name:"Eros",                         brand:"Versace",                 level:5,  buy:1450,  sell:2550,   color:0x1f9d8f},
+  {id:"phantom", name:"Phantom",                      brand:"Rabanne",                 level:6,  buy:2400,  sell:4200,   color:0xb9c2cc},
+  {id:"goodgirl",name:"Good Girl",                    brand:"Carolina Herrera",        level:6,  buy:2700,  sell:4750,   color:0x22242e},
+  {id:"wanted",  name:"The Most Wanted",              brand:"Azzaro",                  level:7,  buy:4600,  sell:8100,   color:0x8f1d2c},
+  {id:"bleu",    name:"Bleu de Chanel",               brand:"Chanel",                  level:7,  buy:5400,  sell:9500,   color:0x1c2f5e},
+  {id:"oud",     name:"Oud Wood",                     brand:"Tom Ford",                level:8,  buy:9500,  sell:16800,  color:0x4a2c17},
+  {id:"aventus", name:"Aventus",                      brand:"Creed",                   level:8,  buy:11500, sell:20500,  color:0xd8d8d8},
+  {id:"baccarat",name:"Baccarat Rouge 540",           brand:"Maison Francis Kurkdjian",level:9,  buy:21000, sell:38000,  color:0xc1122f},
+  {id:"signature",name:"LSD Game Signature No. 1",    brand:"Eigene Marke",            level:9,  buy:26000, sell:47000,  color:0x7c3aed, ownBrand:true},
+  {id:"imperial",name:"Imperial Gold",                brand:"Creed",                   level:10, buy:42000, sell:76000,  color:0xf5c542},
+  {id:"diamond", name:"Diamond Legend No. 10",        brand:"Exklusiv",                level:10, buy:58000, sell:100000, color:0xa8e6ff}
+];
+const LEVEL_XP = [0,5000,15000,30000,50000,80000,120000,170000,230000,300000];
+const EXPANSIONS = [
+  {id:"shelf",    name:"Neues Regal",        desc:"+1 Verkaufsregal (max. 8)",            price:1500,  repeat:true},
+  {id:"warehouse",name:"Grösseres Lager",    desc:"+40 Lagerplätze",                      price:2000,  repeat:true},
+  {id:"light",    name:"Luxus-Licht",        desc:"Schöneres Licht, Kunden kommen öfter", price:3500},
+  {id:"employee", name:"Mitarbeiter",        desc:"Kassiert automatisch für dich",        price:8000},
+  {id:"brand",    name:"Eigene Marke",       desc:"Schaltet „LSD Game Signature No. 1“ frei (ab Level 9)", price:15000},
+  {id:"shop2",    name:"Zweiter Shop",       desc:"Doppelt so viele Kunden",              price:40000}
+];
+const SAVE_KEY = "lsd-game-direct-v1";
+const ADMIN_KEY = "lsd-game-direct-admin-v1";
+const SHELF_CAP = 12;
+
+function defaultState(){
+  return { money:5000, xp:0, sales:0, rep:0, warehouse:{}, shelves:[{product:null,qty:0},{product:null,qty:0}],
+    warehouseCap:30, expansions:{}, bonusClaimed:false, started:false };
+}
+let S = defaultState();
+try {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw) { const p = JSON.parse(raw); if (p && typeof p.money === "number") S = Object.assign(defaultState(), p); }
+} catch(e) {}
+function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e){} }
+function levelOf(xp){ let l = 1; for (let i=0;i<LEVEL_XP.length;i++) if (xp >= LEVEL_XP[i]) l = i+1; return l; }
+function fmt(n){ return "CHF " + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "'"); }
+function prod(id){ return PRODUCTS.find(p => p.id === id); }
+function warehouseUsed(){ return Object.values(S.warehouse).reduce((a,b)=>a+b,0) + pending.reduce((a,d)=>a+d.qty,0); }
+function shelfTotal(){ return S.shelves.reduce((a,s)=>a+s.qty,0); }
+
+/* ================= 3D-Szene ================= */
+const SHOP_W = 22, SHOP_D = 16;
+let scene, camera, renderer, clock;
+let player, playerParts, shelfGroup, bottleGroup, signMesh;
+let camYaw = Math.PI, camPitch = 0.42;
+const keys = {};
+const joyVec = {x:0, y:0};
+let running = false, playTime = 0, heroTimer = 120, heroActive = false;
+let spawnTimer = 3;
+const customers = [];
+const pending = []; // {product, qty, at}
+const CUSTOMER_COLORS = [0xd94f70,0x2e7fd9,0x39b56b,0xf2a03d,0x9b59d0,0x3dc1c9,0xe5e0d8,0x596273];
+const SKIN = [0xf2c79b,0xd9a066,0xa96b3f,0x7c4a2d,0xffdbb4];
+const HAIR = [0x2b1c10,0x59331a,0x111111,0xb58a4e,0x777777];
+
+function mat(color){ return new THREE.MeshLambertMaterial({color}); }
+function box(w,h,d,color,x,y,z,parent){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat(color));
+  m.position.set(x||0,y||0,z||0); (parent||scene).add(m); return m;
+}
+function makeSign(text, w, h, bg, fg){
+  const c = document.createElement("canvas"); c.width = 1024; c.height = 192;
+  const g = c.getContext("2d");
+  g.fillStyle = bg; g.fillRect(0,0,1024,192);
+  g.strokeStyle = fg; g.lineWidth = 10; g.strokeRect(14,14,996,164);
+  g.fillStyle = fg; g.font = "900 92px system-ui, sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(text, 512, 100);
+  const tex = new THREE.CanvasTexture(c);
+  return new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({map:tex}));
+}
+
+function buildScene(){
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x1b1233);
+  scene.fog = new THREE.Fog(0x1b1233, 30, 70);
+  camera = new THREE.PerspectiveCamera(58, innerWidth/innerHeight, 0.1, 120);
+  renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  document.getElementById("scene").appendChild(renderer.domElement);
+  clock = new THREE.Clock();
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+  const sun = new THREE.DirectionalLight(0xfff2d8, 0.85);
+  sun.position.set(8, 14, 6); scene.add(sun);
+  const warm = new THREE.PointLight(0xf5c542, 0.5, 30);
+  warm.position.set(0, 5, 0); warm.name = "warmLight"; scene.add(warm);
+
+  // Boden + Teppich
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(SHOP_W, SHOP_D), mat(0x3a2a63));
+  floor.rotation.x = -Math.PI/2; scene.add(floor);
+  const carpet = new THREE.Mesh(new THREE.PlaneGeometry(10, 7), mat(0x5b21b6));
+  carpet.rotation.x = -Math.PI/2; carpet.position.y = 0.02; scene.add(carpet);
+  const outside = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), mat(0x241842));
+  outside.rotation.x = -Math.PI/2; outside.position.set(0,-0.02, SHOP_D/2 + 18); scene.add(outside);
+
+  // Wände (hinten + Seiten), vorne offen mit Schaufenster-Rahmen
+  box(SHOP_W, 5, 0.3, 0x2a1b52, 0, 2.5, -SHOP_D/2);
+  box(0.3, 5, SHOP_D, 0x2a1b52, -SHOP_W/2, 2.5, 0);
+  box(0.3, 5, SHOP_D, 0x2a1b52,  SHOP_W/2, 2.5, 0);
+  box(SHOP_W, 1.1, 0.3, 0x2a1b52, 0, 4.45, SHOP_D/2);
+  box(6.5, 3.9, 0.18, 0x8fd8ff, -7.4, 1.95, SHOP_D/2).material =
+    new THREE.MeshLambertMaterial({color:0x8fd8ff, transparent:true, opacity:0.28});
+  box(6.5, 3.9, 0.18, 0x8fd8ff,  7.4, 1.95, SHOP_D/2).material =
+    new THREE.MeshLambertMaterial({color:0x8fd8ff, transparent:true, opacity:0.28});
+  box(0.35, 3.9, 0.35, 0xf5c542, -4.1, 1.95, SHOP_D/2);
+  box(0.35, 3.9, 0.35, 0xf5c542,  4.1, 1.95, SHOP_D/2);
+
+  signMesh = makeSign("LSD GAME · PARFÜM", 11, 2.05, "#17102b", "#f5c542");
+  signMesh.position.set(0, 3.6, -SHOP_D/2 + 0.2); scene.add(signMesh);
+  const sign2 = makeSign("LSD GAME", 7, 1.3, "#17102b", "#c4b5fd");
+  sign2.position.set(0, 4.45, SHOP_D/2 + 0.2); scene.add(sign2);
+
+  // Kasse + Computer
+  box(4.4, 1.05, 1.1, 0x1f143f, 5.6, 0.53, 4.6);
+  box(4.6, 0.12, 1.3, 0xf5c542, 5.6, 1.1, 4.6);
+  box(0.9, 0.6, 0.08, 0x111827, 4.6, 1.55, 4.45);
+  box(0.8, 0.5, 0.03, 0x67e8f9, 4.6, 1.55, 4.5);
+  box(1.5, 0.9, 0.9, 0x1f143f, -8.6, 0.45, -5.6);           // Computer-Tisch
+  box(1.05, 0.68, 0.07, 0x111827, -8.6, 1.35, -5.85);
+  box(0.95, 0.58, 0.03, 0x67e8f9, -8.6, 1.35, -5.8);
+  const pcSign = makeSign("BESTELLEN", 2.2, 0.42, "#1f143f", "#67e8f9");
+  pcSign.position.set(-8.6, 2.25, -5.7); scene.add(pcSign);
+  // Lager-Kisten-Ecke
+  box(1.2,1.2,1.2, 0x9a6a35, -9.6, 0.6, 5.8);
+  box(1.0,1.0,1.0, 0xb07f42, -8.3, 0.5, 6.1);
+  box(0.9,0.9,0.9, 0x9a6a35, -9.5, 1.65, 5.8);
+
+  shelfGroup = new THREE.Group(); scene.add(shelfGroup);
+  bottleGroup = new THREE.Group(); scene.add(bottleGroup);
+  buildShelves();
+
+  playerParts = makePerson({skin:0xf2c79b, hair:0x2b1c10, top:0x15151c, pants:0x15151c, shoes:0x22222c});
+  player = playerParts.group;
+  player.position.set(0, 0, 2.5);
+  scene.add(player);
+  // silberne Uhr
+  box(0.16,0.1,0.16, 0xd8d8e0, 0, -0.62, 0, playerParts.armR);
+
+  addEventListener("resize", () => {
+    camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+}
+
+function shelfPos(i){
+  const perRow = 4;
+  const row = Math.floor(i/perRow), col = i % perRow;
+  return { x: -7.5 + col*5, z: -4.6 + row*4.6 };
+}
+function buildShelves(){
+  while (shelfGroup.children.length) shelfGroup.remove(shelfGroup.children[0]);
+  S.shelves.forEach((s, i) => {
+    const p = shelfPos(i), g = new THREE.Group();
+    g.position.set(p.x, 0, p.z);
+    box(3.4, 2.5, 0.18, 0x241842, 0, 1.25, -0.45, g);
+    [-1.65, 1.65].forEach(x => box(0.14, 2.5, 0.95, 0xf5c542, x, 1.25, 0, g));
+    [0.35, 1.1, 1.85].forEach(y => box(3.4, 0.1, 0.95, 0x4c3191, 0, y, 0, g));
+    box(3.5, 0.16, 1.0, 0xf5c542, 0, 2.56, 0, g);
+    shelfGroup.add(g);
+  });
+  refreshBottles();
+}
+function refreshBottles(){
+  if (!bottleGroup) return;
+  while (bottleGroup.children.length) bottleGroup.remove(bottleGroup.children[0]);
+  S.shelves.forEach((s, i) => {
+    if (!s.product || s.qty <= 0) return;
+    const p = shelfPos(i), pr = prod(s.product);
+    const n = Math.min(s.qty, SHELF_CAP);
+    for (let k = 0; k < n; k++){
+      const level = Math.floor(k/4), col = k % 4;
+      const bx = p.x - 1.2 + col*0.8, by = [0.4,1.15,1.9][level], bz = p.z + 0.05;
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.19,0.52,10), mat(pr.color));
+      body.position.set(bx, by+0.26, bz); bottleGroup.add(body);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.16,8), mat(0xf5c542));
+      cap.position.set(bx, by+0.6, bz); bottleGroup.add(cap);
+    }
+  });
+}
+
+/* ---------- Personen ---------- */
+function makePerson(o){
+  const g = new THREE.Group();
+  const legL = new THREE.Group(), legR = new THREE.Group();
+  legL.position.set(-0.16, 0.85, 0); legR.position.set(0.16, 0.85, 0);
+  box(0.26, 0.85, 0.3, o.pants, 0, -0.42, 0, legL);
+  box(0.26, 0.85, 0.3, o.pants, 0, -0.42, 0, legR);
+  box(0.28, 0.14, 0.44, o.shoes || 0xffffff, 0, -0.82, 0.06, legL);
+  box(0.28, 0.14, 0.44, o.shoes || 0xffffff, 0, -0.82, 0.06, legR);
+  g.add(legL, legR);
+  box(0.72, 0.85, 0.42, o.top, 0, 1.28, 0, g);                       // Oberkörper
+  if (o.chest) box(0.74, 0.5, 0.44, o.chest, 0, 1.42, 0, g);         // Brustplatte
+  if (o.logo){
+    const logo = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.05,20), mat(o.logo));
+    logo.rotation.x = Math.PI/2; logo.position.set(0, 1.45, 0.24); g.add(logo);
+    const logo2 = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.06,20), mat(0x1d4ed8));
+    logo2.rotation.x = Math.PI/2; logo2.position.set(0, 1.45, 0.25); g.add(logo2);
+  }
+  if (o.belt) box(0.74, 0.18, 0.44, 0x111111, 0, 0.92, 0, g);
+  const armL = new THREE.Group(), armR = new THREE.Group();
+  armL.position.set(-0.46, 1.62, 0); armR.position.set(0.46, 1.62, 0);
+  box(0.22, 0.8, 0.26, o.sleeve || o.top, 0, -0.36, 0, armL);
+  box(0.22, 0.8, 0.26, o.sleeve || o.top, 0, -0.36, 0, armR);
+  if (o.forearm){
+    box(0.24, 0.4, 0.28, o.forearm, 0, -0.58, 0, armL);
+    box(0.24, 0.4, 0.28, o.forearm, 0, -0.58, 0, armR);
+  }
+  box(0.2, 0.18, 0.22, o.gloves || o.skin, 0, -0.82, 0, armL);
+  box(0.2, 0.18, 0.22, o.gloves || o.skin, 0, -0.82, 0, armR);
+  g.add(armL, armR);
+  const head = new THREE.Group(); head.position.set(0, 1.95, 0);
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.31, 18, 14), mat(o.skin));
+  skull.position.y = 0.18; head.add(skull);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.325, 18, 12, 0, Math.PI*2, 0, Math.PI*0.55), mat(o.hair));
+  hair.position.y = 0.24; head.add(hair);
+  if (o.mask){
+    box(0.56, 0.2, 0.1, o.mask, 0, 0.22, 0.26, head);
+    if (o.maskStripe) box(0.56, 0.06, 0.11, o.maskStripe, 0, 0.22, 0.26, head);
+  } else {
+    box(0.07,0.07,0.04, 0x1a1a1a, -0.11, 0.2, 0.29, head);
+    box(0.07,0.07,0.04, 0x1a1a1a,  0.11, 0.2, 0.29, head);
+  }
+  g.add(head);
+  return {group:g, legL, legR, armL, armR, head, walkPhase: Math.random()*6};
+}
+function animatePerson(parts, moving, dt, waving){
+  parts.walkPhase += dt * (moving ? 9 : 2);
+  const s = moving ? Math.sin(parts.walkPhase) * 0.65 : Math.sin(parts.walkPhase) * 0.04;
+  parts.legL.rotation.x = s; parts.legR.rotation.x = -s;
+  if (waving){
+    parts.armR.rotation.z = -2.6 + Math.sin(parts.walkPhase*2.2) * 0.45;
+    parts.armL.rotation.x = -s * 0.7;
+  } else {
+    parts.armR.rotation.z = 0;
+    parts.armL.rotation.x = -s * 0.8; parts.armR.rotation.x = s * 0.8;
+  }
+}
+function moveToward(parts, tx, tz, speed, dt){
+  const g = parts.group;
+  const dx = tx - g.position.x, dz = tz - g.position.z;
+  const dist = Math.hypot(dx, dz);
+  if (dist < 0.18) { animatePerson(parts, false, dt); return true; }
+  const step = Math.min(dist, speed * dt);
+  g.position.x += dx/dist * step; g.position.z += dz/dist * step;
+  g.rotation.y = Math.atan2(dx, dz);
+  animatePerson(parts, true, dt);
+  return false;
+}
+
+/* ================= Spiel-Logik ================= */
+let toastTimer = null;
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+function addXp(amount){
+  const before = levelOf(S.xp);
+  S.xp += amount;
+  const after = levelOf(S.xp);
+  if (after > before){
+    toast("⭐ Level " + after + " erreicht! Neue Parfüms freigeschaltet!");
+    if (after >= 10 && !S.bonusClaimed) document.getElementById("bonusBtn").classList.remove("hidden");
+  }
+}
+function updateHud(){
+  document.getElementById("hudMoney").textContent = fmt(S.money);
+  const lvl = levelOf(S.xp);
+  document.getElementById("hudLevel").textContent = lvl;
+  document.getElementById("hudXp").textContent = S.xp.toLocaleString("de-CH");
+  document.getElementById("hudSales").textContent = S.sales;
+  const cur = LEVEL_XP[lvl-1], next = LEVEL_XP[lvl];
+  document.getElementById("xpfill").style.width =
+    (next ? Math.min(100, (S.xp-cur)/(next-cur)*100) : 100) + "%";
+  const goal = document.getElementById("goal");
+  if (shelfTotal() === 0 && warehouseUsed() === 0)
+    goal.textContent = "🎯 Ziel: Bestelle Parfüms am Computer (🖥️ Bestellen), dann Regale füllen (📦 Lager).";
+  else if (shelfTotal() === 0)
+    goal.textContent = "🎯 Ziel: Fülle die Regale im 📦 Lager, damit Kunden kaufen können.";
+  else if (lvl < 10)
+    goal.textContent = "🎯 Noch " + (next - S.xp).toLocaleString("de-CH") + " XP bis Level " + (lvl+1) + " · Regalbestand: " + shelfTotal();
+  else
+    goal.textContent = "🏆 Level 10! Du hast das grösste Parfüm-Imperium. Regalbestand: " + shelfTotal();
+  if (lvl >= 10 && !S.bonusClaimed) document.getElementById("bonusBtn").classList.remove("hidden");
+  else document.getElementById("bonusBtn").classList.add("hidden");
+  const waiting = customers.find(c => c.state === "wait");
+  const cash = document.getElementById("cashBtn");
+  if (waiting && !S.expansions.employee){
+    cash.disabled = false;
+    cash.textContent = "💵 Kassieren " + fmt(waiting.total);
+  } else {
+    cash.disabled = true;
+    cash.textContent = S.expansions.employee ? "🧑‍💼 Mitarbeiter kassiert" : "💵 Kassieren";
+  }
+}
+
+/* ---------- Bestellen / Lager ---------- */
+function order(productId, qty){
+  const p = prod(productId), cost = p.buy * qty;
+  if (S.money < cost) { toast("Nicht genug Geld! Du brauchst " + fmt(cost)); return; }
+  if (warehouseUsed() + qty > S.warehouseCap){
+    toast("Lager voll! Kapazität: " + S.warehouseCap + " – Ausbau kaufen oder erst verkaufen."); return;
+  }
+  S.money -= cost;
+  pending.push({product:productId, qty, at: playTime + 8});
+  toast("🖥️ Bestellt: " + qty + "× " + p.name + " – Lieferung in ca. 8 Sekunden ins Lager.");
+  save(); updateHud(); renderPanel();
+}
+function fillShelves(){
+  let moved = 0;
+  Object.keys(S.warehouse).forEach(id => {
+    let qty = S.warehouse[id];
+    // erst Regale mit gleichem Produkt auffüllen, dann leere Regale
+    const targets = S.shelves.filter(s => s.product === id && s.qty < SHELF_CAP)
+      .concat(S.shelves.filter(s => !s.product || s.qty === 0));
+    for (const shelf of targets){
+      if (qty <= 0) break;
+      const space = SHELF_CAP - shelf.qty;
+      const take = Math.min(space, qty);
+      shelf.product = id; shelf.qty += take; qty -= take; moved += take;
+    }
+    S.warehouse[id] = qty;
+    if (qty <= 0) delete S.warehouse[id];
+  });
+  if (moved > 0) toast("📦 " + moved + " Parfüms in die Regale gestellt!");
+  else toast("Nichts zu füllen – Lager leer oder Regale voll.");
+  refreshBottles(); save(); updateHud(); renderPanel();
+}
+
+/* ---------- Kunden ---------- */
+function spawnCustomer(){
+  const stocked = S.shelves.map((s,i)=>({s,i})).filter(x => x.s.qty > 0);
+  if (!stocked.length) return;
+  const pick = stocked[Math.floor(Math.random()*stocked.length)];
+  const parts = makePerson({
+    skin: SKIN[Math.floor(Math.random()*SKIN.length)],
+    hair: HAIR[Math.floor(Math.random()*HAIR.length)],
+    top: CUSTOMER_COLORS[Math.floor(Math.random()*CUSTOMER_COLORS.length)],
+    pants: CUSTOMER_COLORS[Math.floor(Math.random()*CUSTOMER_COLORS.length)]
+  });
+  parts.group.position.set((Math.random()*4-2), 0, SHOP_D/2 + 7);
+  scene.add(parts.group);
+  const p = shelfPos(pick.i);
+  customers.push({parts, state:"enter", shelf:pick.i, tx:p.x + (Math.random()*1.6-0.8), tz:p.z + 1.7,
+    basket:0, total:0, waitTime:0, hero:false});
+}
+function customerBuy(c){
+  const shelf = S.shelves[c.shelf];
+  if (!shelf || shelf.qty <= 0){ c.state = "leave"; return; }
+  const want = Math.random() < 0.45 ? 3 + Math.floor(Math.random()*2) : 1; // manche 3–4, manche 1
+  const take = Math.min(want, shelf.qty);
+  shelf.qty -= take;
+  if (shelf.qty <= 0) shelf.product = null;
+  c.basket = take;
+  c.total = take * prod(c.productId || shelf.product || "citrus").sell;
+  refreshBottles(); save(); updateHud();
+  c.state = "counter";
+}
+function cashUp(c){
+  S.money += c.total;
+  S.sales += 1;
+  S.rep += 1;
+  addXp(1000);
+  toast("💵 Verkauf! +" + fmt(c.total) + " · +1'000 XP" + (c.basket > 1 ? " (" + c.basket + " Parfüms)" : ""));
+  c.state = "leave";
+  save(); updateHud();
+}
+function updateCustomers(dt){
+  for (let i = customers.length-1; i >= 0; i--){
+    const c = customers[i], g = c.parts.group;
+    if (c.state === "enter"){
+      if (moveToward(c.parts, c.tx, c.tz, 2.6, dt)){
+        const shelf = S.shelves[c.shelf];
+        c.productId = shelf ? shelf.product : null;
+        g.rotation.y = Math.PI; // zum Regal schauen
+        c.state = "browse"; c.waitTime = 1.4 + Math.random()*1.4;
+      }
+    } else if (c.state === "browse"){
+      animatePerson(c.parts, false, dt);
+      c.waitTime -= dt;
+      if (c.waitTime <= 0) customerBuy(c);
+    } else if (c.state === "counter"){
+      const queueIdx = customers.filter(x => x.state === "wait" || x.state === "counter").indexOf(c);
+      const tx = 5.6, tz = 6.3 + Math.max(0, queueIdx) * 1.15;
+      if (moveToward(c.parts, tx, tz, 2.8, dt)){ g.rotation.y = Math.PI; c.state = "wait"; c.waitTime = 0; updateHud(); }
+    } else if (c.state === "wait"){
+      animatePerson(c.parts, false, dt);
+      c.waitTime += dt;
+      if (S.expansions.employee && c.waitTime > 1.6) cashUp(c);
+    } else if (c.state === "leave"){
+      if (moveToward(c.parts, g.position.x * 0.3, SHOP_D/2 + 8, 3.0, dt)){
+        scene.remove(g); customers.splice(i,1); updateHud();
+      }
+    }
+  }
+}
+
+/* ---------- Kid Danger & Captain Man ---------- */
+function spawnHeroes(){
+  if (heroActive) return;
+  heroActive = true;
+  const banner = document.getElementById("heroBanner");
+  banner.classList.remove("hidden");
+  setTimeout(() => banner.classList.add("hidden"), 2800);
+  const kid = makePerson({skin:0xf2c79b, hair:0xe8c96a, top:0x1d4ed8, chest:0x8a8f98,
+    sleeve:0x1d4ed8, forearm:0xb3001b, pants:0x1d4ed8, shoes:0x22222c,
+    mask:0xb3001b, maskStripe:0xc0c6ce, belt:true, logo:0xb3001b});
+  const cap = makePerson({skin:0xd9a066, hair:0x1c130b, top:0x1d4ed8, chest:0xb3001b,
+    sleeve:0x1d4ed8, forearm:0xb3001b, gloves:0xb3001b, pants:0x1d4ed8, shoes:0x22222c,
+    mask:0x1d4ed8, maskStripe:0xf5c542, belt:true, logo:0xb3001b});
+  kid.group.position.set(-1.1, 0, SHOP_D/2 + 7);
+  cap.group.position.set(1.1, 0, SHOP_D/2 + 7);
+  scene.add(kid.group, cap.group);
+  // vollstes Regal finden
+  let best = -1, bestQty = 0;
+  S.shelves.forEach((s,i) => { if (s.qty > bestQty){ bestQty = s.qty; best = i; } });
+  const target = best >= 0 ? shelfPos(best) : {x:0, z:-2};
+  heroes = {kid, cap, state:"enter", shelf:best, tx:target.x, tz:target.z + 1.9, waitTime:0};
+}
+let heroes = null;
+function updateHeroes(dt){
+  if (!heroes) return;
+  const h = heroes;
+  if (h.state === "enter"){
+    const a = moveToward(h.kid, h.tx - 0.85, h.tz, 3.4, dt);
+    const b = moveToward(h.cap, h.tx + 0.85, h.tz, 3.4, dt);
+    if (a && b){ h.kid.group.rotation.y = Math.PI; h.cap.group.rotation.y = Math.PI;
+      h.state = "buy"; h.waitTime = 1.6; }
+  } else if (h.state === "buy"){
+    animatePerson(h.kid, false, dt); animatePerson(h.cap, false, dt);
+    h.waitTime -= dt;
+    if (h.waitTime <= 0){
+      let money = 0, count = 0;
+      if (h.shelf >= 0){
+        const shelf = S.shelves[h.shelf];
+        if (shelf && shelf.qty > 0 && shelf.product){
+          count = shelf.qty;
+          money = count * prod(shelf.product).sell;
+          shelf.qty = 0; shelf.product = null;
+        }
+      }
+      if (count > 0){
+        S.money += money; S.sales += 1;
+        addXp(1000 * count);
+        toast("🦸 Kid Danger & Captain Man haben ein ganzes Regal leer gekauft! +" + fmt(money) +
+              " · +" + (1000*count).toLocaleString("de-CH") + " XP");
+      } else {
+        toast("🦸 Kid Danger & Captain Man waren da – aber die Regale waren leer!");
+      }
+      refreshBottles(); save(); updateHud();
+      h.state = "wave"; h.waitTime = 2.2;
+      h.kid.group.rotation.y = 0; h.cap.group.rotation.y = 0;
+    }
+  } else if (h.state === "wave"){
+    animatePerson(h.kid, false, dt, true);
+    animatePerson(h.cap, false, dt, true);
+    h.waitTime -= dt;
+    if (h.waitTime <= 0) h.state = "leave";
+  } else if (h.state === "leave"){
+    const a = moveToward(h.kid, -1.1, SHOP_D/2 + 8, 3.6, dt);
+    const b = moveToward(h.cap,  1.1, SHOP_D/2 + 8, 3.6, dt);
+    if (a && b){
+      scene.remove(h.kid.group, h.cap.group);
+      heroes = null; heroActive = false;
+    }
+  }
+}
+
+/* ================= Panels ================= */
+let openPanel = null;
+function closePanel(){
+  openPanel = null;
+  document.getElementById("panelWrap").classList.add("hidden");
+}
+function showPanel(name){
+  openPanel = name;
+  document.getElementById("panelWrap").classList.remove("hidden");
+  renderPanel();
+}
+function hex(c){ return "#" + c.toString(16).padStart(6,"0"); }
+function renderPanel(){
+  if (!openPanel) return;
+  const el = document.getElementById("panel");
+  const lvl = levelOf(S.xp);
+  let html = "";
+  if (openPanel === "order"){
+    html = `<div class="closeRow"><h2>🖥️ Computer – Bestellen</h2><button class="btn small" onclick="closePanel()">✕</button></div>
+      <p class="sub">Geld: <b>${fmt(S.money)}</b> · Lager: ${warehouseUsed()}/${S.warehouseCap} · Lieferung ca. 8 Sekunden</p>`;
+    PRODUCTS.forEach(p => {
+      const unlocked = lvl >= p.level && (!p.ownBrand || S.expansions.brand);
+      html += `<div class="row ${unlocked ? "" : "locked"}">
+        <div class="bottle" style="background:${hex(p.color)}"></div>
+        <div class="grow"><div class="name">${p.name}</div>
+        <div class="meta">${p.brand} · Level ${p.level} · Kauf ${fmt(p.buy)} · Verkauf ${fmt(p.sell)}</div></div>
+        ${unlocked
+          ? `<button class="btn small" onclick="order('${p.id}',1)">+1</button>
+             <button class="btn small" onclick="order('${p.id}',5)">+5</button>
+             <button class="btn small gold" onclick="order('${p.id}',10)">+10</button>`
+          : `<span class="meta">🔒 ${p.ownBrand && lvl >= p.level ? "Eigene Marke kaufen" : "Level " + p.level}</span>`}
+      </div>`;
+    });
+  } else if (openPanel === "storage"){
+    const ids = Object.keys(S.warehouse);
+    html = `<div class="closeRow"><h2>📦 Lager</h2><button class="btn small" onclick="closePanel()">✕</button></div>
+      <p class="sub">Im Lager: ${warehouseUsed()}/${S.warehouseCap} · In Regalen: ${shelfTotal()}/${S.shelves.length*SHELF_CAP}
+      (${S.shelves.length} Regale)</p>
+      <button class="btn gold" style="width:100%;margin-bottom:12px" onclick="fillShelves()">🧴 Alle Regale füllen</button>`;
+    if (!ids.length) html += `<p class="sub">Das Lager ist leer. Bestelle Parfüms am Computer (🖥️ Bestellen).</p>`;
+    ids.forEach(id => {
+      const p = prod(id);
+      html += `<div class="row"><div class="bottle" style="background:${hex(p.color)}"></div>
+        <div class="grow"><div class="name">${p.name}</div>
+        <div class="meta">${p.brand} · Verkauf ${fmt(p.sell)}</div></div>
+        <b>${S.warehouse[id]}×</b></div>`;
+    });
+    html += `<p class="sub" style="margin-top:10px">Regale: ` +
+      S.shelves.map((s,i)=> "Regal " + (i+1) + ": " + (s.product ? prod(s.product).name + " " + s.qty + "/" + SHELF_CAP : "leer")).join(" · ") + `</p>`;
+  } else if (openPanel === "expand"){
+    html = `<div class="closeRow"><h2>🏪 Ausbau</h2><button class="btn small" onclick="closePanel()">✕</button></div>
+      <p class="sub">Geld: <b>${fmt(S.money)}</b> · Regale: ${S.shelves.length}/8 · Lagerkapazität: ${S.warehouseCap}</p>`;
+    EXPANSIONS.forEach(x => {
+      const owned = !!S.expansions[x.id];
+      const maxed = (x.id === "shelf" && S.shelves.length >= 8);
+      html += `<div class="row"><div class="grow"><div class="name">${x.name}</div>
+        <div class="meta">${x.desc}</div></div>
+        ${owned && !x.repeat ? `<b>✅ Gekauft</b>`
+          : maxed ? `<b>Maximum</b>`
+          : `<button class="btn small gold" ${S.money < x.price ? "disabled" : ""} onclick="buyExpansion('${x.id}')">${fmt(x.price)}</button>`}
+      </div>`;
+    });
+  } else if (openPanel === "help"){
+    html = `<div class="closeRow"><h2>❓ Hilfe</h2><button class="btn small" onclick="closePanel()">✕</button></div>
+      <p class="sub" style="line-height:1.65">
+      🎮 <b>Steuerung:</b> Handy: Joystick links unten, Kamera mit Finger ziehen. PC: WASD/Pfeiltasten, Kamera mit Maus ziehen.<br>
+      🖥️ <b>Bestellen:</b> Parfüms kaufen, Lieferung kommt ins Lager.<br>
+      📦 <b>Lager:</b> „Alle Regale füllen“ drücken, damit Kunden kaufen können.<br>
+      💵 <b>Kassieren:</b> Wenn ein Kunde an der Kasse wartet. Manche kaufen 1, manche 3–4 Parfüms. Pro Verkauf +1'000 XP.<br>
+      ⭐ <b>Level 1–10:</b> Jedes Level schaltet teurere Parfüms frei. Auf Level 10 gibt es einmalig CHF 100'000 Bonus.<br>
+      🦸 <b>Spezial-Event:</b> Alle 2 Minuten kommen Kid Danger und Captain Man und kaufen ein ganzes Regal leer!<br>
+      💾 Dein Spielstand wird automatisch auf diesem Gerät gespeichert.</p>
+      <button class="btn" style="width:100%" onclick="resetSave()">🗑️ Spielstand löschen und neu starten</button>`;
+  } else if (openPanel === "admin"){
+    html = adminHtml();
+  }
+  el.innerHTML = html;
+}
+function buyExpansion(id){
+  const x = EXPANSIONS.find(e => e.id === id);
+  if (!x || S.money < x.price) return;
+  if (id === "shelf" && S.shelves.length >= 8) return;
+  if (!x.repeat && S.expansions[id]) return;
+  S.money -= x.price;
+  if (id === "shelf"){ S.shelves.push({product:null, qty:0}); buildShelves(); }
+  else if (id === "warehouse"){ S.warehouseCap += 40; }
+  else {
+    S.expansions[id] = true;
+    if (id === "light"){
+      const w = scene.getObjectByName("warmLight");
+      if (w) w.intensity = 1.1;
+    }
+  }
+  toast("🏪 Ausbau gekauft: " + x.name);
+  save(); updateHud(); renderPanel();
+}
+function resetSave(){
+  if (!confirm("Spielstand wirklich löschen und neu starten?")) return;
+  S = defaultState(); S.started = true;
+  customers.forEach(c => scene.remove(c.parts.group));
+  customers.length = 0;
+  buildShelves(); save(); updateHud(); closePanel();
+  toast("Neues Spiel gestartet: CHF 5'000 Startkapital.");
+}
+
+/* ================= Admin (versteckt) ================= */
+let adminUnlocked = false;
+async function hashCode(code){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("lsd-admin:" + code));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,"0")).join("");
+}
+function adminHtml(){
+  const hasCode = !!localStorage.getItem(ADMIN_KEY);
+  if (!adminUnlocked){
+    return `<div class="closeRow"><h2>🔐 Admin</h2><button class="btn small" onclick="closePanel()">✕</button></div>
+      <p class="sub">${hasCode ? "Admin-Code eingeben:" : "Erstes Mal: Lege deinen geheimen Admin-Code fest. Nur du kennst ihn – schreib ihn dir auf!"}</p>
+      <input type="password" id="adminCode" placeholder="Admin-Code" autocomplete="off">
+      <button class="btn gold" style="width:100%" onclick="adminLogin()">${hasCode ? "Einloggen" : "Code festlegen"}</button>`;
+  }
+  return `<div class="closeRow"><h2>🔐 Admin-Menü</h2><button class="btn small" onclick="closePanel()">✕</button></div>
+    <p class="sub">Geld: ${fmt(S.money)} · XP: ${S.xp.toLocaleString("de-CH")} · Level ${levelOf(S.xp)}</p>
+    <div class="row"><div class="grow"><div class="name">Geld geben</div></div>
+      <button class="btn small" onclick="adminGive('money',10000)">+10'000</button>
+      <button class="btn small" onclick="adminGive('money',100000)">+100'000</button></div>
+    <div class="row"><div class="grow"><div class="name">XP geben</div></div>
+      <button class="btn small" onclick="adminGive('xp',5000)">+5'000</button>
+      <button class="btn small" onclick="adminGive('xp',50000)">+50'000</button></div>
+    <div class="row"><div class="grow"><div class="name">Level setzen (1–10)</div></div>
+      <input type="number" id="adminLevel" min="1" max="10" value="${levelOf(S.xp)}" style="width:80px;margin:0">
+      <button class="btn small gold" onclick="adminSetLevel()">OK</button></div>
+    <button class="btn" style="width:100%" onclick="adminUnlocked=false;closePanel()">Admin abmelden</button>`;
+}
+async function adminLogin(){
+  const code = document.getElementById("adminCode").value.trim();
+  if (code.length < 4){ toast("Code muss mindestens 4 Zeichen haben."); return; }
+  const h = await hashCode(code);
+  const stored = localStorage.getItem(ADMIN_KEY);
+  if (!stored){
+    localStorage.setItem(ADMIN_KEY, h);
+    adminUnlocked = true;
+    toast("🔐 Admin-Code gespeichert. Nur du kennst ihn.");
+  } else if (h === stored){
+    adminUnlocked = true;
+    toast("🔐 Willkommen, Admin!");
+  } else {
+    toast("Falscher Code.");
+    return;
+  }
+  renderPanel();
+}
+function adminGive(kind, amount){
+  if (!adminUnlocked) return;
+  if (kind === "money") S.money += amount;
+  else addXp(amount);
+  save(); updateHud(); renderPanel();
+}
+function adminSetLevel(){
+  if (!adminUnlocked) return;
+  const lvl = Math.max(1, Math.min(10, parseInt(document.getElementById("adminLevel").value, 10) || 1));
+  S.xp = LEVEL_XP[lvl-1];
+  if (lvl >= 10 && !S.bonusClaimed) document.getElementById("bonusBtn").classList.remove("hidden");
+  save(); updateHud(); renderPanel();
+}
+
+/* ================= Eingabe ================= */
+addEventListener("keydown", e => { keys[e.key.toLowerCase()] = true; });
+addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+document.querySelectorAll("#nav button[data-panel]").forEach(b =>
+  b.addEventListener("click", () => showPanel(b.dataset.panel)));
+document.getElementById("panelWrap").addEventListener("click", e => {
+  if (e.target.id === "panelWrap") closePanel();
+});
+document.getElementById("cashBtn").addEventListener("click", () => {
+  const waiting = customers.find(c => c.state === "wait");
+  if (waiting) cashUp(waiting);
+});
+document.getElementById("goldDot").addEventListener("click", () => showPanel("admin"));
+document.getElementById("bonusBtn").addEventListener("click", () => {
+  if (levelOf(S.xp) >= 10 && !S.bonusClaimed){
+    S.bonusClaimed = true; S.money += 100000;
+    toast("🎁 Level-10-Bonus: +CHF 100'000!");
+    save(); updateHud();
+  }
+});
+document.getElementById("startBtn").addEventListener("click", startGame);
+
+// Joystick
+(function(){
+  const joy = document.getElementById("joy"), knob = document.getElementById("joyKnob");
+  let active = null;
+  function setKnob(dx, dy){ knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`; }
+  joy.addEventListener("pointerdown", e => { active = e.pointerId; joy.setPointerCapture(active); move(e); });
+  joy.addEventListener("pointermove", e => { if (e.pointerId === active) move(e); });
+  function end(e){ if (e.pointerId === active){ active = null; joyVec.x = 0; joyVec.y = 0; setKnob(0,0); } }
+  joy.addEventListener("pointerup", end); joy.addEventListener("pointercancel", end);
+  function move(e){
+    const r = joy.getBoundingClientRect();
+    let dx = e.clientX - (r.left + r.width/2), dy = e.clientY - (r.top + r.height/2);
+    const len = Math.hypot(dx, dy), max = 38;
+    if (len > max){ dx = dx/len*max; dy = dy/len*max; }
+    joyVec.x = dx/max; joyVec.y = dy/max;
+    setKnob(dx, dy);
+  }
+})();
+// Kamera ziehen
+(function(){
+  let dragging = false, lx = 0, ly = 0;
+  addEventListener("pointerdown", e => {
+    if (e.target.closest("#nav,#panelWrap,#welcome,#joy,#goldDot,#bonusBtn")) return;
+    dragging = true; lx = e.clientX; ly = e.clientY;
+  });
+  addEventListener("pointermove", e => {
+    if (!dragging) return;
+    camYaw -= (e.clientX - lx) * 0.005;
+    camPitch = Math.max(0.12, Math.min(1.1, camPitch + (e.clientY - ly) * 0.004));
+    lx = e.clientX; ly = e.clientY;
+  });
+  addEventListener("pointerup", () => dragging = false);
+  addEventListener("pointercancel", () => dragging = false);
+})();
+
+/* ================= Haupt-Schleife ================= */
+function startGame(){
+  document.getElementById("welcome").classList.add("hidden");
+  ["hud","xpbar","goal","nav","joy","goldDot"].forEach(id =>
+    document.getElementById(id).classList.remove("hidden"));
+  if (!S.started){ S.started = true; save(); }
+  if (S.expansions.light){
+    const w = scene.getObjectByName("warmLight");
+    if (w) w.intensity = 1.1;
+  }
+  running = true;
+  updateHud();
+  if (shelfTotal() === 0 && warehouseUsed() === 0)
+    toast("Willkommen! Bestelle zuerst Parfüms mit 🖥️ Bestellen.");
+}
+function updatePlayer(dt){
+  let ix = joyVec.x, iz = joyVec.y;
+  if (keys["w"] || keys["arrowup"]) iz -= 1;
+  if (keys["s"] || keys["arrowdown"]) iz += 1;
+  if (keys["a"] || keys["arrowleft"]) ix -= 1;
+  if (keys["d"] || keys["arrowright"]) ix += 1;
+  const len = Math.hypot(ix, iz);
+  if (len > 0.12){
+    ix /= Math.max(1, len); iz /= Math.max(1, len);
+    const sin = Math.sin(camYaw), cos = Math.cos(camYaw);
+    const wx = ix * cos - iz * sin, wz = -ix * sin - iz * cos;
+    const speed = 5.2;
+    player.position.x = Math.max(-SHOP_W/2 + 0.7, Math.min(SHOP_W/2 - 0.7, player.position.x + wx * speed * dt));
+    player.position.z = Math.max(-SHOP_D/2 + 0.7, Math.min(SHOP_D/2 - 0.7, player.position.z + wz * speed * dt));
+    player.rotation.y = Math.atan2(wx, wz);
+    animatePerson(playerParts, true, dt);
+  } else {
+    animatePerson(playerParts, false, dt);
+  }
+}
+function loop(){
+  requestAnimationFrame(loop);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (running){
+    playTime += dt;
+    updatePlayer(dt);
+    updateCustomers(dt);
+    updateHeroes(dt);
+    // Lieferungen
+    for (let i = pending.length-1; i >= 0; i--){
+      if (playTime >= pending[i].at){
+        const d = pending.splice(i,1)[0];
+        S.warehouse[d.product] = (S.warehouse[d.product] || 0) + d.qty;
+        toast("🚚 Lieferung da: " + d.qty + "× " + prod(d.product).name + " im Lager. Jetzt Regale füllen!");
+        save(); updateHud();
+        if (openPanel === "storage" || openPanel === "order") renderPanel();
+      }
+    }
+    // Kunden-Spawner
+    spawnTimer -= dt;
+    const maxCustomers = S.expansions.shop2 ? 6 : 3;
+    if (spawnTimer <= 0){
+      const interval = (S.expansions.shop2 ? 3.2 : 6) * (S.expansions.light ? 0.8 : 1);
+      spawnTimer = interval * (0.7 + Math.random()*0.6);
+      if (customers.length < maxCustomers) spawnCustomer();
+    }
+    // Helden-Event alle 2 Minuten Spielzeit
+    heroTimer -= dt;
+    if (heroTimer <= 0){
+      heroTimer = 120;
+      spawnHeroes();
+    }
+  }
+  // Kamera folgt Spieler (oder Shop-Mitte vor dem Start)
+  const target = running ? player.position : new THREE.Vector3(0, 1, 0);
+  const dist = 10.5;
+  camera.position.set(
+    target.x + Math.sin(camYaw) * Math.cos(camPitch) * dist,
+    target.y + Math.sin(camPitch) * dist + 1.2,
+    target.z + Math.cos(camYaw) * Math.cos(camPitch) * dist
+  );
+  camera.lookAt(target.x, target.y + 1.3, target.z);
+  renderer.render(scene, camera);
+}
+
+if (typeof THREE === "undefined"){
+  document.querySelector("#welcome p").textContent =
+    "Das Spiel konnte nicht laden. Bitte Internetverbindung prüfen und Seite neu laden.";
+  document.getElementById("startBtn").disabled = true;
+} else {
+  buildScene();
+  updateHud();
+  loop();
+}
+</script>
+</body>
+</html>
