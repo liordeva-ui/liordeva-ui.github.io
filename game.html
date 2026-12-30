@@ -40,6 +40,7 @@
   #kdTimer .tag { background:linear-gradient(135deg,#d90429,#1d4ed8); }
   #thTimer .tag { background:linear-gradient(135deg,#1d4ed8,#f97316); }
   #smTimer .tag { background:linear-gradient(135deg,#d90429,#111111); }
+  #kgTimer .tag { background:linear-gradient(135deg,#555b63,#111111); }
   #dbTimer .tag { background:linear-gradient(135deg,#f97316,#7c3aed); }
   .eventTimer.soon { border-color:#c9a227; box-shadow:0 0 10px rgba(201,162,39,.6); }
 
@@ -136,23 +137,26 @@
     border:1px solid #c9a227; color:#f7f1e3; font-weight:800; padding:10px 16px; border-radius:999px;
     z-index:50; opacity:0; transition:.25s; pointer-events:none; text-align:center; max-width:92vw; font-size:.92rem; }
   #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-  #heroBanner, #thunderBanner, #spiderBanner, #dbBanner, #dbWinBanner { position:fixed; inset:0; z-index:70; display:flex; flex-direction:column;
+  #heroBanner, #thunderBanner, #spiderBanner, #koljaBanner, #dbBanner, #dbWinBanner { position:fixed; inset:0; z-index:70; display:flex; flex-direction:column;
     align-items:center; justify-content:center; text-align:center; padding:24px; pointer-events:none; }
   #heroBanner { background:radial-gradient(circle at 50% 45%, rgba(245,197,66,.35), rgba(10,6,60,.88) 72%); }
   #thunderBanner { background:radial-gradient(circle at 50% 45%, rgba(255,140,0,.38), rgba(4,20,80,.9) 72%); }
   #spiderBanner { background:radial-gradient(circle at 50% 45%, rgba(217,4,41,.42), rgba(5,5,10,.92) 72%); }
+  #koljaBanner { background:radial-gradient(circle at 50% 45%, rgba(201,162,39,.38), rgba(12,12,14,.94) 72%); }
   #dbBanner { background:radial-gradient(circle at 50% 45%, rgba(249,115,22,.45), rgba(20,5,45,.92) 72%); }
   #dbWinBanner { background:radial-gradient(circle at 50% 45%, rgba(245,197,66,.5), rgba(60,20,0,.9) 72%); }
-  #heroBanner .big, #thunderBanner .big, #spiderBanner .big, #dbBanner .big, #dbWinBanner .big { font-size:clamp(1.9rem,8.5vw,4.2rem); font-weight:900;
+  #heroBanner .big, #thunderBanner .big, #spiderBanner .big, #koljaBanner .big, #dbBanner .big, #dbWinBanner .big { font-size:clamp(1.9rem,8.5vw,4.2rem); font-weight:900;
     letter-spacing:.02em; line-height:1.08; color:#fff; animation:heroZoom .55s ease-out; }
   #heroBanner .big { text-shadow:0 0 24px #f5c542, 0 4px 0 #b3001b, 0 8px 28px #000; }
   #thunderBanner .big { text-shadow:0 0 24px #ffb300, 0 4px 0 #e65100, 0 8px 28px #000; }
   #spiderBanner .big { text-shadow:0 0 24px #ff3355, 0 4px 0 #7f0015, 0 8px 28px #000; }
+  #koljaBanner .big { text-shadow:0 0 24px #c9a227, 0 4px 0 #222222, 0 8px 28px #000; }
   #dbBanner .big { text-shadow:0 0 24px #ff8f00, 0 4px 0 #6d28d9, 0 8px 28px #000; }
   #dbWinBanner .big { text-shadow:0 0 26px #f5c542, 0 4px 0 #b45309, 0 8px 28px #000; }
   #heroBanner .stars { font-size:clamp(1.4rem,6vw,2.6rem); color:#f5c542; animation:heroZoom .55s ease-out; }
   #thunderBanner .stars { font-size:clamp(1.4rem,6vw,2.6rem); color:#ffb300; animation:heroZoom .55s ease-out; }
   #spiderBanner .stars { font-size:clamp(1.4rem,6vw,2.6rem); color:#ff3355; animation:heroZoom .55s ease-out; }
+  #koljaBanner .stars { font-size:clamp(1.4rem,6vw,2.6rem); color:#c9a227; animation:heroZoom .55s ease-out; }
   #dbBanner .stars, #dbWinBanner .stars { font-size:clamp(1.4rem,6vw,2.6rem); color:#ffb300; animation:heroZoom .55s ease-out; }
   @keyframes heroZoom { from{ transform:scale(.4) rotate(-4deg); opacity:0; } to{ transform:scale(1) rotate(0); opacity:1; } }
   #goldDot { position:fixed; right:14px; top:calc(env(safe-area-inset-top,0px) + 14px); width:14px; height:14px;
@@ -179,6 +183,7 @@
   <div class="eventTimer" id="kdTimer" title="Kid Danger &amp; Captain Man kommen alle 2 Minuten"><span class="tag">KD</span><span id="kdTime">1:30</span></div>
   <div class="eventTimer" id="thTimer" title="The Thundermans kommen alle 3 Minuten"><span class="tag">TH</span><span id="thTime">2:15</span></div>
   <div class="eventTimer" id="smTimer" title="Spider-Man kommt jede Minute"><span class="tag">SM</span><span id="smTime">0:45</span></div>
+  <div class="eventTimer" id="kgTimer" title="Kolja Goldstein kommt alle 4 Minuten"><span class="tag">KG</span><span id="kgTime">2:35</span></div>
   <div class="eventTimer" id="dbTimer" title="Dragon Ball kämpft alle 5 Minuten gegen Gojo &amp; Sukuna"><span class="tag">DB</span><span id="dbTime">4:00</span></div>
 </div>
 <div id="goldDot" class="hidden" title=""></div>
@@ -220,6 +225,12 @@
   <div class="stars">🕷️ 🕸️ 🕷️</div>
   <div class="big">SPIDER-MAN<br>IS HERE!</div>
   <div class="stars">🕷️ 🕸️ 🕷️</div>
+</div>
+
+<div id="koljaBanner" class="hidden">
+  <div class="stars">★ ★ ★</div>
+  <div class="big">KOLJA GOLDSTEIN<br>IS HERE!</div>
+  <div class="stars">★ ★ ★</div>
 </div>
 
 <div id="dbBanner" class="hidden">
@@ -394,16 +405,17 @@ const keys = {};
 const joyVec = {x:0, y:0};
 let running = false, playTime = 0;
 /* Versetzte Startzeiten, damit sich die Superstars nicht gleichzeitig treffen:
-   Spider-Man 0:45, Kid Danger 1:30, Thundermans 2:15, Dragon Ball 4:00.
-   Die Intervalle bleiben 60 / 120 / 180 / 300 Sekunden. */
+   Spider-Man 0:45, Kid Danger 1:30, Thundermans 2:15, Kolja Goldstein 2:35, Dragon Ball 4:00.
+   Die Intervalle bleiben 60 / 120 / 180 / 240 / 300 Sekunden. */
 let heroTimer = 90, heroActive = false;
 let thunderTimer = 135, thunderActive = false;
 let spiderTimer = 45, spiderActive = false;
+let koljaTimer = 155, koljaActive = false;
 let dragonTimer = 240, dragonActive = false;
 const eventQueue = [];   /* fällige Events warten hier, bis kein anderes läuft */
-function anyHeroActive(){ return heroActive || thunderActive || spiderActive || dragonActive; }
+function anyHeroActive(){ return heroActive || thunderActive || spiderActive || koljaActive || dragonActive; }
 function queueHeroEvent(id){
-  const active = {kd:heroActive, th:thunderActive, sm:spiderActive, db:dragonActive}[id];
+  const active = {kd:heroActive, th:thunderActive, sm:spiderActive, kg:koljaActive, db:dragonActive}[id];
   if (!active && !eventQueue.includes(id)) eventQueue.push(id);
 }
 function startNextHeroEvent(){
@@ -412,6 +424,7 @@ function startNextHeroEvent(){
   if (id === "kd"){ heroTimer = 120; spawnHeroes(); }
   else if (id === "th"){ thunderTimer = 180; spawnThundermans(); }
   else if (id === "sm"){ spiderTimer = 60; spawnSpiderMan(); }
+  else if (id === "kg"){ koljaTimer = 240; spawnKoljaGoldstein(); }
   else if (id === "db"){ dragonTimer = 300; spawnDragonBattle(); }
 }
 let spawnTimer = 3, doorOpen = 0;
@@ -1200,6 +1213,15 @@ function makePerson(o){
   const torso = cyl(0.27,0.21,0.66,o.top,0,1.24,0,g,18); torso.scale.z = 0.74;
   if (o.chest){ const ch = cyl(0.285,0.25,0.42,o.chest,0,1.38,0,g,18); ch.scale.z = 0.76; }
   if (o.cape){ const cape = box(0.54,1.15,0.05,o.cape,0,1.02,-0.26,g); cape.rotation.x = 0.1; }
+  if (o.coat){
+    const coatSkirt = cyl(0.3,0.36,0.72,o.top,0,0.72,0,g,18); coatSkirt.scale.z = 0.78;
+    box(0.3,0.62,0.035,0xf7f7f7,0,1.22,0.205,g);              /* weisses Shirt */
+    [-0.19,0.19].forEach(x => { const lapel = box(0.13,0.66,0.04,o.top,x,1.2,0.21,g); lapel.rotation.z = x<0?0.1:-0.1; });
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.21,0.105,12,24), mat(0x17181c,1));
+    collar.position.set(0,1.56,0); collar.rotation.x = Math.PI/2 - 0.25; collar.scale.set(1.15,0.9,1);
+    collar.castShadow = true; g.add(collar);                  /* schwarzer Pelzkragen */
+    [-0.2,0.2].forEach(x => box(0.13,0.42,0.07,0x17181c,x,1.38,0.17,g));
+  }
   if (o.tLogo){
     box(0.3,0.1,0.04,0xffb300,0,1.48,0.22,g);
     box(0.1,0.32,0.04,0xff8f00,0,1.31,0.22,g);
@@ -1238,6 +1260,10 @@ function makePerson(o){
     capsule(0.075,0.26,o.forearm||o.skin,0,-0.5,0,arm);
     if (o.armStripe) box(0.04,0.6,0.04,o.armStripe,(idx?0.09:-0.09),-0.34,0,arm);
     sph(0.08,o.gloves||o.skin,0,-0.72,0,arm);
+    if (o.tattoos){
+      box(0.1,0.05,0.1,0x2b2f36,0,-0.68,0.035,arm);
+      [-0.035,0,0.035].forEach(x => box(0.022,0.07,0.025,0x1d2126,x,-0.76,0.065,arm));
+    }
   });
   armL.rotation.z = 0.09; armR.rotation.z = -0.09;
   g.add(armL,armR);
@@ -1262,6 +1288,9 @@ function makePerson(o){
       }
       const spikeTop = new THREE.Mesh(new THREE.ConeGeometry(0.07,0.42,8), mat(o.hair,0.85));
       spikeTop.position.set(0,0.3,-0.02); spikeTop.rotation.x = -0.3; head.add(spikeTop);
+    } else if (style === "slick"){
+      const slick = box(0.29,0.09,0.3,o.hair,0,0.155,-0.02,head); slick.rotation.x = -0.18;
+      box(0.3,0.2,0.07,o.hair,0,0.05,-0.14,head);
     } else if (style === "bun"){
       sph(0.09,o.hair,0,0.2,-0.09,head);
     } else if (style === "long"){
@@ -1306,6 +1335,13 @@ function makePerson(o){
     [-0.105,0.105].forEach(x => {
       const cheek = sph(0.036,0xf0a58e,x,-0.045,0.125,head); cheek.scale.z = 0.4;
     });
+  }
+  if (o.beard){
+    const beard = sph(0.145,0x1c1a18,0,-0.105,0.055,head); beard.scale.set(0.92,0.78,0.82);
+    const chin = sph(0.1,0x1c1a18,0,-0.16,0.09,head); chin.scale.set(0.85,0.7,0.7);
+    [-0.115,0.115].forEach(x => box(0.055,0.2,0.08,0x1c1a18,x,-0.045,0.06,head));
+    box(0.16,0.035,0.03,0x1c1a18,0,-0.062,0.16,head);          /* Schnurrbart */
+    cyl(0.085,0.095,0.16,0x3a3f47,0,-0.24,0,head,14);          /* Hals-Tattoo */
   }
   g.add(head);
   if (o.name) g.add(nameSprite(o.name));
@@ -1377,7 +1413,7 @@ function fmtCountdown(sec){
   const s = Math.max(0, Math.ceil(sec));
   return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
 }
-let kdShown = "", thShown = "", smShown = "", dbShown = "";
+let kdShown = "", thShown = "", smShown = "", kgShown = "", dbShown = "";
 function updateEventTimers(){
   const kd = heroActive ? "jetzt" : (eventQueue.includes("kd") ? "wartet" : fmtCountdown(heroTimer));
   if (kd !== kdShown){
@@ -1396,6 +1432,12 @@ function updateEventTimers(){
     smShown = sm;
     document.getElementById("smTime").textContent = sm;
     document.getElementById("smTimer").classList.toggle("soon", spiderActive || spiderTimer <= 10);
+  }
+  const kg = koljaActive ? "jetzt" : (eventQueue.includes("kg") ? "wartet" : fmtCountdown(koljaTimer));
+  if (kg !== kgShown){
+    kgShown = kg;
+    document.getElementById("kgTime").textContent = kg;
+    document.getElementById("kgTimer").classList.toggle("soon", koljaActive || koljaTimer <= 10);
   }
   const db = dragonActive ? "jetzt" : (eventQueue.includes("db") ? "wartet" : fmtCountdown(dragonTimer));
   if (db !== dbShown){
@@ -1556,7 +1598,28 @@ function updateCustomers(dt){
   }
 }
 
-/* ---------- Kid Danger & Captain Man: alle 2 Min, 1 Regal ---------- */
+/* Halbes Regal kaufen: Hälfte der Parfüms des vollsten Regals (aufgerundet).
+   Regel von Lior: Nur Dragon Ball / Son Goku kauft den ganzen Store. */
+function buyHalfShelf(idx){
+  let money = 0, count = 0;
+  if (idx >= 0){
+    const shelf = S.shelves[idx];
+    if (shelf && shelf.qty > 0 && shelf.product){
+      count = Math.ceil(shelf.qty / 2);
+      money = count * prod(shelf.product).sell;
+      shelf.qty -= count;
+      if (shelf.qty <= 0){ shelf.qty = 0; shelf.product = null; }
+    }
+  }
+  return {money, count};
+}
+function fullestShelf(){
+  let best = -1, bestQty = 0;
+  S.shelves.forEach((s,i) => { if (s.qty > bestQty){ bestQty = s.qty; best = i; } });
+  return best;
+}
+
+/* ---------- Kid Danger & Captain Man: alle 2 Min, halbes Regal ---------- */
 let heroes = null;
 function spawnHeroes(){
   if (heroActive) return;
@@ -1591,17 +1654,11 @@ function updateHeroes(dt){
     animatePerson(h.a.parts,false,dt); animatePerson(h.b.parts,false,dt);
     h.waitTime -= dt;
     if (h.waitTime <= 0){
-      let money = 0, count = 0;
-      if (h.shelf >= 0){
-        const shelf = S.shelves[h.shelf];
-        if (shelf && shelf.qty > 0 && shelf.product){
-          count = shelf.qty; money = count * prod(shelf.product).sell;
-          shelf.qty = 0; shelf.product = null;
-        }
-      }
+      const bought = buyHalfShelf(h.shelf);
+      const money = bought.money, count = bought.count;
       if (count > 0){
         S.money += money; S.sales += 1; addXp(1000*count);
-        toast("🦸 Kid Danger & Captain Man haben ein ganzes Regal leer gekauft! +" + fmt(money) +
+        toast("🦸 Kid Danger & Captain Man haben ein halbes Regal gekauft! +" + fmt(money) +
               " · +" + (1000*count).toLocaleString("de-CH") + " XP");
       } else toast("🦸 Kid Danger & Captain Man waren da – aber die Regale waren leer!");
       refreshBottles(); save(); updateHud();
@@ -1622,7 +1679,7 @@ function updateHeroes(dt){
   }
 }
 
-/* ---------- The Thundermans: alle 3 Min, 2 Regale ---------- */
+/* ---------- The Thundermans: alle 3 Min, halbes Regal ---------- */
 let thunder = null;
 function spawnThundermans(){
   if (thunderActive) return;
@@ -1636,13 +1693,11 @@ function spawnThundermans(){
   const phoebe = makePerson(Object.assign({}, suit, {name:"Phoebe", skin:0xf6cfae, hair:0x6b4423, hairStyle:"long"}));
   max.group.position.set(-5.2,0,10.5); phoebe.group.position.set(-3.8,0,10.5);
   scene.add(max.group, phoebe.group);
-  const targets = S.shelves.map((sh,i) => ({i, qty:sh.qty}))
-    .filter(x => x.qty > 0).sort((a,b) => b.qty - a.qty).slice(0,2).map(x => x.i);
-  const tx0 = targets.length ? shelfPos(targets[0]).x : -0.8;
-  const tx1 = targets.length > 1 ? shelfPos(targets[1]).x : 0.8;
-  thunder = {state:"enter", shelves:targets, waitTime:0,
-    a:{parts:max, path:enterPath(tx0,-4.15), pathIdx:0, speed:3.4},
-    b:{parts:phoebe, path:enterPath(tx1,-4.15), pathIdx:0, speed:3.4}};
+  const best = fullestShelf();
+  const tx = best >= 0 ? shelfPos(best).x : 0;
+  thunder = {state:"enter", shelf:best, waitTime:0,
+    a:{parts:max, path:enterPath(tx-0.8,-4.15), pathIdx:0, speed:3.4},
+    b:{parts:phoebe, path:enterPath(tx+0.8,-4.15), pathIdx:0, speed:3.4}};
 }
 function updateThundermans(dt){
   if (!thunder) return;
@@ -1655,18 +1710,12 @@ function updateThundermans(dt){
     animatePerson(h.a.parts,false,dt); animatePerson(h.b.parts,false,dt);
     h.waitTime -= dt;
     if (h.waitTime <= 0){
-      let money = 0, count = 0;
-      h.shelves.forEach(idx => {
-        const shelf = S.shelves[idx];
-        if (shelf && shelf.qty > 0 && shelf.product){
-          count += shelf.qty; money += shelf.qty * prod(shelf.product).sell;
-          shelf.qty = 0; shelf.product = null;
-        }
-      });
+      const bought = buyHalfShelf(h.shelf);
+      const money = bought.money, count = bought.count;
       if (count > 0){
         S.money += money; S.sales += 1; addXp(1000*count);
-        toast("⚡ The Thundermans haben " + (h.shelves.length > 1 ? "zwei Regale" : "ein Regal") +
-              " leer gekauft! +" + fmt(money) + " · +" + (1000*count).toLocaleString("de-CH") + " XP");
+        toast("⚡ The Thundermans haben ein halbes Regal gekauft! +" + fmt(money) +
+              " · +" + (1000*count).toLocaleString("de-CH") + " XP");
       } else toast("⚡ The Thundermans waren da – aber die Regale waren leer!");
       refreshBottles(); save(); updateHud();
       h.state = "wave"; h.waitTime = 2.2;
@@ -1687,7 +1736,7 @@ function updateThundermans(dt){
 }
 
 
-/* ---------- Spider-Man: jede Minute, 1 Regal ---------- */
+/* ---------- Spider-Man: jede Minute, halbes Regal ---------- */
 let spider = null;
 function spawnSpiderMan(){
   if (spiderActive) return;
@@ -1716,17 +1765,11 @@ function updateSpiderMan(dt){
     animatePerson(h.a.parts,false,dt);
     h.waitTime -= dt;
     if (h.waitTime <= 0){
-      let money = 0, count = 0;
-      if (h.shelf >= 0){
-        const shelf = S.shelves[h.shelf];
-        if (shelf && shelf.qty > 0 && shelf.product){
-          count = shelf.qty; money = count * prod(shelf.product).sell;
-          shelf.qty = 0; shelf.product = null;
-        }
-      }
+      const bought = buyHalfShelf(h.shelf);
+      const money = bought.money, count = bought.count;
       if (count > 0){
         S.money += money; S.sales += 1; addXp(1000*count);
-        toast("🕷️ Spider-Man hat ein ganzes Regal leer gekauft! +" + fmt(money) +
+        toast("🕷️ Spider-Man hat ein halbes Regal gekauft! +" + fmt(money) +
               " · +" + (1000*count).toLocaleString("de-CH") + " XP");
       } else toast("🕷️ Spider-Man war da – aber die Regale waren leer!");
       refreshBottles(); save(); updateHud();
@@ -1742,6 +1785,58 @@ function updateSpiderMan(dt){
     }
   } else if (h.state === "leave"){
     if (followPath(h.a,dt)){ scene.remove(h.a.parts.group); spider = null; spiderActive = false; }
+  }
+}
+
+/* ---------- Kolja Goldstein: alle 4 Min, halbes Regal ---------- */
+let kolja = null;
+function spawnKoljaGoldstein(){
+  if (koljaActive) return;
+  koljaActive = true;
+  const banner = document.getElementById("koljaBanner");
+  banner.classList.remove("hidden");
+  setTimeout(() => banner.classList.add("hidden"), 2800);
+  const person = makePerson({name:"Kolja Goldstein", skin:0xd9a066, hair:0x17130f, hairStyle:"slick",
+    beard:true, coat:true, tattoos:true,
+    top:0x565b63, chest:0x565b63, sleeve:0x565b63, forearm:0x565b63,
+    pants:0x3f444c, shoes:0x1a1a1a, scale:1.04});
+  person.group.position.set(-4.5,0,10.5);
+  scene.add(person.group);
+  const best = fullestShelf();
+  const tx = best >= 0 ? shelfPos(best).x : 0;
+  kolja = {state:"enter", shelf:best, waitTime:0,
+    a:{parts:person, path:enterPath(tx,-4.15), pathIdx:0, speed:3.2}};
+}
+function updateKoljaGoldstein(dt){
+  if (!kolja) return;
+  const h = kolja;
+  if (h.state === "enter"){
+    if (followPath(h.a,dt)){ h.a.parts.group.rotation.y = Math.PI;
+      h.state = "buy"; h.waitTime = 1.6; }
+  } else if (h.state === "buy"){
+    animatePerson(h.a.parts,false,dt);
+    h.waitTime -= dt;
+    if (h.waitTime <= 0){
+      const bought = buyHalfShelf(h.shelf);
+      const money = bought.money, count = bought.count;
+      if (count > 0){
+        S.money += money; S.sales += 1; addXp(1000*count);
+        toast("★ Kolja Goldstein hat ein halbes Regal gekauft! +" + fmt(money) +
+              " · +" + (1000*count).toLocaleString("de-CH") + " XP");
+      } else toast("★ Kolja Goldstein war da – aber die Regale waren leer!");
+      refreshBottles(); save(); updateHud();
+      h.state = "wave"; h.waitTime = 2.2;
+      h.a.parts.group.rotation.y = 0;
+    }
+  } else if (h.state === "wave"){
+    animatePerson(h.a.parts,false,dt,true);
+    h.waitTime -= dt;
+    if (h.waitTime <= 0){
+      h.state = "leave";
+      h.a.path = leavePath(h.a.parts.group.position.x,-4.15); h.a.pathIdx = 0;
+    }
+  } else if (h.state === "leave"){
+    if (followPath(h.a,dt)){ scene.remove(h.a.parts.group); kolja = null; koljaActive = false; }
   }
 }
 
@@ -2003,9 +2098,10 @@ function renderPanel(){
       📦 <b>Lager:</b> „Alle Regale füllen“ drücken, damit Kunden kaufen können.<br>
       💵 <b>Kassieren:</b> Wenn ein Kunde an der Kasse wartet. Manche kaufen 1, manche 3–4 Parfüms. Pro Verkauf +1'000 XP.<br>
       ⭐ <b>Level 1–30:</b> Jedes Level schaltet teurere Parfüms frei, bis CHF 1'600'000 auf Level 30. Boni: Level 10 CHF 100'000, Level 20 CHF 250'000, Level 30 CHF 1'000'000.<br>🏢 <b>Gebäude:</b> Im Ausbau kannst du das Gebäude 3× vergrössern (ab Level 5/10/15), dann passen mehr Regale rein.<br>🏬 <b>Zweite Etage:</b> Ab Level 30 im Ausbau für CHF 3'000'000 bauen – oben passen +6 Regale hin. Mit dem ⬆️-Button links gehst du die Treppe hoch und wieder runter. Kunden und Helden kaufen auch die Regale oben leer.<br>📦 <b>Pakete verpacken:</b> Im Pakete-Menü Parfüms aus dem Lager verpacken und versenden = Geld + 1'000 XP pro Paket.<br>
-      🦸 <b>Spezial-Event:</b> Alle 2 Minuten kommen Kid Danger und Captain Man und kaufen ein ganzes Regal leer!<br>
-      ⚡ <b>Spezial-Event:</b> Alle 3 Minuten kommen The Thundermans und kaufen zwei Regale leer!<br>
-      🕷️ <b>Spezial-Event:</b> Jede Minute kommt Spider-Man und kauft ein ganzes Regal leer!<br>
+      🦸 <b>Spezial-Event:</b> Alle 2 Minuten kommen Kid Danger und Captain Man und kaufen ein halbes Regal!<br>
+      ⚡ <b>Spezial-Event:</b> Alle 3 Minuten kommen The Thundermans und kaufen ein halbes Regal!<br>
+      🕷️ <b>Spezial-Event:</b> Jede Minute kommt Spider-Man und kauft ein halbes Regal!<br>
+      ★ <b>Spezial-Event:</b> Alle 4 Minuten kommt Kolja Goldstein und kauft ein halbes Regal!<br>
       🐉 <b>Gross-Event:</b> Alle 5 Minuten kämpft Dragon Ball gegen Gojo &amp; Sukuna – Dragon Ball gewinnt immer und kauft dann den ganzen Store leer!<br>
       💾 Dein Spielstand wird automatisch auf diesem Gerät gespeichert.</p>
       <button class="btn" style="width:100%" onclick="resetSave()">🗑️ Spielstand löschen und neu starten</button>`;
@@ -2106,10 +2202,11 @@ function resetSave(){
   if (heroes){ scene.remove(heroes.a.parts.group, heroes.b.parts.group); heroes = null; }
   if (thunder){ scene.remove(thunder.a.parts.group, thunder.b.parts.group); thunder = null; }
   if (spider){ scene.remove(spider.a.parts.group); spider = null; }
+  if (kolja){ scene.remove(kolja.a.parts.group); kolja = null; }
   if (dragon){ dragon.fighters.forEach(f => scene.remove(f.parts.group)); if (dragon.fx) scene.remove(dragon.fx); dragon = null; }
-  heroActive = false; thunderActive = false; spiderActive = false; dragonActive = false;
+  heroActive = false; thunderActive = false; spiderActive = false; koljaActive = false; dragonActive = false;
   eventQueue.length = 0;
-  heroTimer = 90; thunderTimer = 135; spiderTimer = 45; dragonTimer = 240; spawnTimer = 3;
+  heroTimer = 90; thunderTimer = 135; spiderTimer = 45; koljaTimer = 155; dragonTimer = 240; spawnTimer = 3;
   playerFloor = 1; if (player) player.position.set(0,0,1.8);
   buildShelves(); buildExpansionDecor(); buildBuildingAnnex(); buildSecondFloor(); refreshPackages();
   lampLights.forEach(l => l.intensity = 0.55);
@@ -2358,6 +2455,7 @@ function updateDoor(dt){
     if (heroes) actors.push(heroes.a.parts.group.position, heroes.b.parts.group.position);
     if (thunder) actors.push(thunder.a.parts.group.position, thunder.b.parts.group.position);
     if (spider) actors.push(spider.a.parts.group.position);
+    if (kolja) actors.push(kolja.a.parts.group.position);
     near = actors.some(p => Math.hypot(p.x - DOOR[0], p.z - DOOR[1]) < 1.7);
   }
   doorOpen += ((near ? 1 : 0) - doorOpen) * Math.min(1, dt*6);
@@ -2449,6 +2547,7 @@ function loop(){
     updateHeroes(dt);
     updateThundermans(dt);
     updateSpiderMan(dt);
+    updateKoljaGoldstein(dt);
     updateDragonBattle(dt);
     for (let i = pending.length-1; i >= 0; i--){
       if (playTime >= pending[i].at){
@@ -2474,6 +2573,8 @@ function loop(){
     if (thunderTimer <= 0){ thunderTimer = 0; queueHeroEvent("th"); }
     if (!eventQueue.includes("sm")) spiderTimer -= dt;
     if (spiderTimer <= 0){ spiderTimer = 0; queueHeroEvent("sm"); }
+    if (!eventQueue.includes("kg")) koljaTimer -= dt;
+    if (koljaTimer <= 0){ koljaTimer = 0; queueHeroEvent("kg"); }
     if (!eventQueue.includes("db")) dragonTimer -= dt;
     if (dragonTimer <= 0){ dragonTimer = 0; queueHeroEvent("db"); }
     startNextHeroEvent();
