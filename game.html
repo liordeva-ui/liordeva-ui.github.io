@@ -39,6 +39,7 @@
   .eventTimer .tag { border-radius:999px; padding:2px 7px; font-size:.72rem; letter-spacing:.04em; color:#fff; }
   #kdTimer .tag { background:linear-gradient(135deg,#d90429,#1d4ed8); }
   #thTimer .tag { background:linear-gradient(135deg,#1d4ed8,#f97316); }
+  #smTimer .tag { background:linear-gradient(135deg,#d90429,#111111); }
   .eventTimer.soon { border-color:#c9a227; box-shadow:0 0 10px rgba(201,162,39,.6); }
 
   /* Buttons unten Mitte: dunkle Leiste */
@@ -134,16 +135,19 @@
     border:1px solid #c9a227; color:#f7f1e3; font-weight:800; padding:10px 16px; border-radius:999px;
     z-index:50; opacity:0; transition:.25s; pointer-events:none; text-align:center; max-width:92vw; font-size:.92rem; }
   #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-  #heroBanner, #thunderBanner { position:fixed; inset:0; z-index:70; display:flex; flex-direction:column;
+  #heroBanner, #thunderBanner, #spiderBanner { position:fixed; inset:0; z-index:70; display:flex; flex-direction:column;
     align-items:center; justify-content:center; text-align:center; padding:24px; pointer-events:none; }
   #heroBanner { background:radial-gradient(circle at 50% 45%, rgba(245,197,66,.35), rgba(10,6,60,.88) 72%); }
   #thunderBanner { background:radial-gradient(circle at 50% 45%, rgba(255,140,0,.38), rgba(4,20,80,.9) 72%); }
-  #heroBanner .big, #thunderBanner .big { font-size:clamp(1.9rem,8.5vw,4.2rem); font-weight:900;
+  #spiderBanner { background:radial-gradient(circle at 50% 45%, rgba(217,4,41,.42), rgba(5,5,10,.92) 72%); }
+  #heroBanner .big, #thunderBanner .big, #spiderBanner .big { font-size:clamp(1.9rem,8.5vw,4.2rem); font-weight:900;
     letter-spacing:.02em; line-height:1.08; color:#fff; animation:heroZoom .55s ease-out; }
   #heroBanner .big { text-shadow:0 0 24px #f5c542, 0 4px 0 #b3001b, 0 8px 28px #000; }
   #thunderBanner .big { text-shadow:0 0 24px #ffb300, 0 4px 0 #e65100, 0 8px 28px #000; }
+  #spiderBanner .big { text-shadow:0 0 24px #ff3355, 0 4px 0 #7f0015, 0 8px 28px #000; }
   #heroBanner .stars { font-size:clamp(1.4rem,6vw,2.6rem); color:#f5c542; animation:heroZoom .55s ease-out; }
   #thunderBanner .stars { font-size:clamp(1.4rem,6vw,2.6rem); color:#ffb300; animation:heroZoom .55s ease-out; }
+  #spiderBanner .stars { font-size:clamp(1.4rem,6vw,2.6rem); color:#ff3355; animation:heroZoom .55s ease-out; }
   @keyframes heroZoom { from{ transform:scale(.4) rotate(-4deg); opacity:0; } to{ transform:scale(1) rotate(0); opacity:1; } }
   #goldDot { position:fixed; right:14px; top:calc(env(safe-area-inset-top,0px) + 14px); width:14px; height:14px;
     border-radius:50%; background:radial-gradient(circle at 35% 35%, #ffe9b8, #c9a227); z-index:26; cursor:pointer;
@@ -168,6 +172,7 @@
 <div id="eventTimers" class="hidden">
   <div class="eventTimer" id="kdTimer" title="Kid Danger &amp; Captain Man kommen alle 2 Minuten"><span class="tag">KD</span><span id="kdTime">2:00</span></div>
   <div class="eventTimer" id="thTimer" title="The Thundermans kommen alle 3 Minuten"><span class="tag">TH</span><span id="thTime">3:00</span></div>
+  <div class="eventTimer" id="smTimer" title="Spider-Man kommt jede Minute"><span class="tag">SM</span><span id="smTime">1:00</span></div>
 </div>
 <div id="goldDot" class="hidden" title=""></div>
 <button id="bonusBtn" class="btn gold hidden">🎁 CHF 100'000 Bonus abholen</button>
@@ -199,6 +204,11 @@
   <div class="stars">⚡ ⚡ ⚡</div>
   <div class="big">THE<br>THUNDERMANS<br>ARE HERE!</div>
   <div class="stars">⚡ ⚡ ⚡</div>
+</div>
+<div id="spiderBanner" class="hidden">
+  <div class="stars">🕷️ 🕸️ 🕷️</div>
+  <div class="big">SPIDER-MAN<br>IS HERE!</div>
+  <div class="stars">🕷️ 🕸️ 🕷️</div>
 </div>
 
 <div id="welcome">
@@ -332,6 +342,7 @@ const keys = {};
 const joyVec = {x:0, y:0};
 let running = false, playTime = 0, heroTimer = 120, heroActive = false;
 let thunderTimer = 180, thunderActive = false;
+let spiderTimer = 60, spiderActive = false;
 let spawnTimer = 3, doorOpen = 0;
 const customers = [];
 const pending = [];
@@ -993,6 +1004,18 @@ function makePerson(o){
     box(0.3,0.1,0.04,0xffb300,0,1.48,0.22,g);
     box(0.1,0.32,0.04,0xff8f00,0,1.31,0.22,g);
   }
+  if (o.spider){
+    /* Netzlinien auf der Brust */
+    [1.06,1.2,1.34,1.48].forEach(y => box(0.44,0.014,0.02,0x1a0a0a,0,y,0.205,g));
+    [-0.16,-0.08,0,0.08,0.16].forEach(x => box(0.014,0.58,0.02,0x1a0a0a,x,1.27,0.205,g));
+    /* Schwarzes Spinnen-Logo */
+    const body = sph(0.055,0x111111,0,1.38,0.225,g); body.scale.set(0.75,1.25,0.35);
+    sph(0.032,0x111111,0,1.475,0.225,g).scale.set(0.8,1,0.35);
+    [-1,1].forEach(side => [0.5,0.15,-0.25,-0.6].forEach(a => {
+      const leg = box(0.13,0.016,0.02,0x111111,side*0.085,1.4+a*0.07,0.222,g);
+      leg.rotation.z = side*a;
+    }));
+  }
   if (o.stripe) box(0.045,0.64,0.03,o.stripe,0,1.24,0.21,g);
   if (o.straps) [-0.16,0.16].forEach(x => {
     const st = box(0.09,0.54,0.03,0xc0c6ce,x,1.34,0.22,g); st.rotation.z = x>0?0.25:-0.25;
@@ -1042,7 +1065,17 @@ function makePerson(o){
       brim.scale.z = 1.25;
     }
   }
-  if (o.mask){
+  if (o.spider){
+    const maskHead = sph(0.173,0xc8102e,0,0.005,0,head); maskHead.scale.z = 0.96;
+    [0.1,0.03,-0.04,-0.11].forEach(y => box(0.3,0.012,0.02,0x2b0505,0,y,0.155,head));
+    [-0.11,-0.055,0,0.055,0.11].forEach(x => box(0.012,0.3,0.02,0x2b0505,x,0,0.158,head));
+    [-0.068,0.068].forEach(x => {
+      const outline = sph(0.052,0x111111,x,0.045,0.145,head);
+      outline.scale.set(0.85,1.25,0.45); outline.rotation.z = x<0?0.35:-0.35;
+      const eye = sph(0.042,0xffffff,x,0.045,0.158,head);
+      eye.scale.set(0.8,1.2,0.4); eye.rotation.z = x<0?0.35:-0.35;
+    });
+  } else if (o.mask){
     box(0.32,0.13,0.07,o.mask,0,0.045,0.13,head);
     if (o.maskStripe) box(0.32,0.035,0.075,o.maskStripe,0,0.1,0.13,head);
     const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.175,20,14,0,Math.PI*2,0,Math.PI*0.5),
@@ -1131,7 +1164,7 @@ function fmtCountdown(sec){
   const s = Math.max(0, Math.ceil(sec));
   return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
 }
-let kdShown = "", thShown = "";
+let kdShown = "", thShown = "", smShown = "";
 function updateEventTimers(){
   const kd = heroActive ? "jetzt" : fmtCountdown(heroTimer);
   if (kd !== kdShown){
@@ -1144,6 +1177,12 @@ function updateEventTimers(){
     thShown = th;
     document.getElementById("thTime").textContent = th;
     document.getElementById("thTimer").classList.toggle("soon", thunderActive || thunderTimer <= 10);
+  }
+  const sm = spiderActive ? "jetzt" : fmtCountdown(spiderTimer);
+  if (sm !== smShown){
+    smShown = sm;
+    document.getElementById("smTime").textContent = sm;
+    document.getElementById("smTimer").classList.toggle("soon", spiderActive || spiderTimer <= 10);
   }
 }
 function updateHud(){
@@ -1423,6 +1462,65 @@ function updateThundermans(dt){
   }
 }
 
+
+/* ---------- Spider-Man: jede Minute, 1 Regal ---------- */
+let spider = null;
+function spawnSpiderMan(){
+  if (spiderActive) return;
+  spiderActive = true;
+  const banner = document.getElementById("spiderBanner");
+  banner.classList.remove("hidden");
+  setTimeout(() => banner.classList.add("hidden"), 2800);
+  const peter = makePerson({name:"Spider-Man", skin:0xc8102e, hair:0xc8102e, hairStyle:"bald",
+    top:0xc8102e, chest:0xb3001b, sleeve:0x1a1a22, forearm:0xc8102e, gloves:0xc8102e,
+    pants:0x1a1a22, shoes:0xc8102e, spider:true});
+  peter.group.position.set(-4.5,0,10.5);
+  scene.add(peter.group);
+  let best = -1, bestQty = 0;
+  S.shelves.forEach((s,i) => { if (s.qty > bestQty){ bestQty = s.qty; best = i; } });
+  const tx = best >= 0 ? shelfPos(best).x : 0;
+  spider = {state:"enter", shelf:best, waitTime:0,
+    a:{parts:peter, path:enterPath(tx,-4.15), pathIdx:0, speed:3.8}};
+}
+function updateSpiderMan(dt){
+  if (!spider) return;
+  const h = spider;
+  if (h.state === "enter"){
+    if (followPath(h.a,dt)){ h.a.parts.group.rotation.y = Math.PI;
+      h.state = "buy"; h.waitTime = 1.6; }
+  } else if (h.state === "buy"){
+    animatePerson(h.a.parts,false,dt);
+    h.waitTime -= dt;
+    if (h.waitTime <= 0){
+      let money = 0, count = 0;
+      if (h.shelf >= 0){
+        const shelf = S.shelves[h.shelf];
+        if (shelf && shelf.qty > 0 && shelf.product){
+          count = shelf.qty; money = count * prod(shelf.product).sell;
+          shelf.qty = 0; shelf.product = null;
+        }
+      }
+      if (count > 0){
+        S.money += money; S.sales += 1; addXp(1000*count);
+        toast("🕷️ Spider-Man hat ein ganzes Regal leer gekauft! +" + fmt(money) +
+              " · +" + (1000*count).toLocaleString("de-CH") + " XP");
+      } else toast("🕷️ Spider-Man war da – aber die Regale waren leer!");
+      refreshBottles(); save(); updateHud();
+      h.state = "wave"; h.waitTime = 2.2;
+      h.a.parts.group.rotation.y = 0;
+    }
+  } else if (h.state === "wave"){
+    animatePerson(h.a.parts,false,dt,true);
+    h.waitTime -= dt;
+    if (h.waitTime <= 0){
+      h.state = "leave";
+      h.a.path = leavePath(h.a.parts.group.position.x,-4.15); h.a.pathIdx = 0;
+    }
+  } else if (h.state === "leave"){
+    if (followPath(h.a,dt)){ scene.remove(h.a.parts.group); spider = null; spiderActive = false; }
+  }
+}
+
 /* ================= Panels ================= */
 let openPanel = null;
 function closePanel(){
@@ -1497,6 +1595,7 @@ function renderPanel(){
       ⭐ <b>Level 1–10:</b> Jedes Level schaltet teurere Parfüms frei. Auf Level 10 gibt es einmalig CHF 100'000 Bonus.<br>
       🦸 <b>Spezial-Event:</b> Alle 2 Minuten kommen Kid Danger und Captain Man und kaufen ein ganzes Regal leer!<br>
       ⚡ <b>Spezial-Event:</b> Alle 3 Minuten kommen The Thundermans und kaufen zwei Regale leer!<br>
+      🕷️ <b>Spezial-Event:</b> Jede Minute kommt Spider-Man und kauft ein ganzes Regal leer!<br>
       💾 Dein Spielstand wird automatisch auf diesem Gerät gespeichert.</p>
       <button class="btn" style="width:100%" onclick="resetSave()">🗑️ Spielstand löschen und neu starten</button>`;
   } else if (openPanel === "admin"){
@@ -1579,7 +1678,9 @@ function resetSave(){
   pending.length = 0;
   if (heroes){ scene.remove(heroes.a.parts.group, heroes.b.parts.group); heroes = null; }
   if (thunder){ scene.remove(thunder.a.parts.group, thunder.b.parts.group); thunder = null; }
-  heroActive = false; thunderActive = false; heroTimer = 120; thunderTimer = 180; spawnTimer = 3;
+  if (spider){ scene.remove(spider.a.parts.group); spider = null; }
+  heroActive = false; thunderActive = false; spiderActive = false;
+  heroTimer = 120; thunderTimer = 180; spiderTimer = 60; spawnTimer = 3;
   buildShelves(); buildExpansionDecor();
   lampLights.forEach(l => l.intensity = 0.55);
   applyCharacter();
@@ -1811,6 +1912,7 @@ function updateDoor(dt){
     const actors = customers.map(c => c.parts.group.position);
     if (heroes) actors.push(heroes.a.parts.group.position, heroes.b.parts.group.position);
     if (thunder) actors.push(thunder.a.parts.group.position, thunder.b.parts.group.position);
+    if (spider) actors.push(spider.a.parts.group.position);
     near = actors.some(p => Math.hypot(p.x - DOOR[0], p.z - DOOR[1]) < 1.7);
   }
   doorOpen += ((near ? 1 : 0) - doorOpen) * Math.min(1, dt*6);
@@ -1826,6 +1928,7 @@ function loop(){
     updateCustomers(dt);
     updateHeroes(dt);
     updateThundermans(dt);
+    updateSpiderMan(dt);
     for (let i = pending.length-1; i >= 0; i--){
       if (playTime >= pending[i].at){
         const d = pending.splice(i,1)[0];
@@ -1846,6 +1949,8 @@ function loop(){
     if (heroTimer <= 0){ heroTimer = 120; spawnHeroes(); }
     thunderTimer -= dt;
     if (thunderTimer <= 0){ thunderTimer = 180; spawnThundermans(); }
+    spiderTimer -= dt;
+    if (spiderTimer <= 0){ spiderTimer = 60; spawnSpiderMan(); }
     updateEventTimers();
   }
   updateDoor(dt);
