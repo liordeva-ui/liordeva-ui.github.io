@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lior's Manga & Streetwear Simulator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#120e1c;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;touch-action:none}
+#gl{position:fixed;inset:0}
+.hud{position:fixed;top:8px;left:8px;z-index:5;background:rgba(24,16,40,.82);border:1px solid #8b5cf6;border-radius:14px;padding:8px 12px;font-size:14px;line-height:1.35;backdrop-filter:blur(4px)}
+.hud b{color:#ffd166}.xpbar{width:150px;height:8px;background:#33254f;border-radius:99px;overflow:hidden;margin-top:3px}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#ff5d8f)}
+#goal{position:fixed;top:8px;right:8px;z-index:5;max-width:46vw;background:rgba(255,233,184,.94);color:#3a2a10;border-radius:12px;padding:7px 10px;font-size:12.5px;font-weight:600}
+#toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9;background:rgba(20,12,36,.92);border:1px solid #ffd166;color:#ffe9b8;padding:10px 16px;border-radius:14px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;max-width:92vw}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:6;display:flex;gap:6px;background:rgba(24,16,40,.88);border:1px solid #6d4fc2;border-radius:16px;padding:6px;max-width:98vw;overflow-x:auto}
+#bar button{background:#2c1e4d;color:#fff;border:1px solid #6d4fc2;border-radius:11px;padding:9px 11px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+#bar button:active{background:#8b5cf6}
+#joy{position:fixed;left:18px;bottom:84px;width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.10);border:2px solid rgba(255,209,102,.65);z-index:6}
+#stick{position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;background:rgba(139,92,246,.85);border:2px solid #ffd166;transform:translate(-50%,-50%)}
+#adminDot{position:fixed;right:10px;bottom:84px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff2b0,#d4a017);z-index:6;cursor:pointer;box-shadow:0 0 8px #ffd16688}
+.panel{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:rgba(8,5,18,.62);padding:12px}
+.panel.open{display:flex}
+.card{background:linear-gradient(160deg,#241640,#17102b);border:1px solid #8b5cf6;border-radius:20px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:18px;box-shadow:0 20px 60px #000a}
+.card h2{margin:0 0 4px;font-size:22px}.card h3{margin:16px 0 6px;color:#ffd166}.sub{color:#cbbcff;font-size:13px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #ffffff14;font-size:14px}
+.row .grow{flex:1}.row small{color:#b7a8e0;display:block}
+.btn{background:#8b5cf6;color:#fff;border:0;border-radius:10px;padding:8px 13px;font-weight:800;cursor:pointer;font-size:13.5px}
+.btn.gold{background:#d4a017}.btn.ghost{background:#33254f}.btn:disabled{opacity:.4}
+.close{float:right;background:#33254f;color:#fff;border:0;border-radius:10px;padding:7px 12px;font-weight:800;cursor:pointer}
+input,select{background:#17102b;color:#fff;border:1px solid #6d4fc2;border-radius:10px;padding:9px;font-size:15px;width:100%}
+label{font-size:13px;color:#cbbcff;display:block;margin:10px 0 4px}
+.swatches{display:flex;gap:7px;flex-wrap:wrap}.sw{width:34px;height:34px;border-radius:10px;border:2px solid #ffffff33;cursor:pointer}.sw.sel{border-color:#ffd166;transform:scale(1.12)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{background:#33254f;border:1px solid #6d4fc2;color:#fff;border-radius:99px;padding:7px 12px;font-weight:700;cursor:pointer;font-size:13px}.chip.sel{background:#8b5cf6;border-color:#ffd166}
+#preview{display:flex;justify-content:center;padding:8px}
+.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px;margin-top:10px}
+.tcard{border-radius:13px;padding:10px 8px;text-align:center;font-size:12.5px;border:2px solid;background:#1d1433}
+.tcard .emo{font-size:34px}.tcard b{display:block;margin:4px 0 2px}
+.r-Common{border-color:#9aa3ad}.r-Uncommon{border-color:#3ecf6f}.r-Rare{border-color:#3e9bff}.r-Epic{border-color:#b45cff}.r-Legendary{border-color:#ffb020}.r-Secret{border-color:#ff5d8f;box-shadow:0 0 14px #ff5d8f88}
+#welcome{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 25%,#4c2a8f,#17102b 70%);padding:16px}
+#welcome .card{text-align:center}
+#welcome h1{font-size:clamp(26px,7vw,42px);margin:6px 0;line-height:1.1}#welcome h1 span{color:#ffd166}
+.big{font-size:18px;padding:14px 30px;border-radius:15px;margin-top:14px;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+@media(max-width:560px){#goal{display:none}.hud{font-size:12.5px}#bar button{padding:8px 8px;font-size:12px}}
+</style></head><body>
+<div id="gl"></div>
+<div class="hud" id="hud"></div>
+<div id="goal">🎯 Bestelle Produkte, fülle dein Geschäft und verkaufe an Kunden!</div>
+<div id="toast"></div>
+<div id="joy"><div id="stick"></div></div>
+<div id="adminDot" title=""></div>
+<nav id="bar">
+<button data-p="shop">🛒 Bestellen</button><button data-p="fashion">👕 Fashion</button><button data-p="booster">🃏 Booster</button>
+<button data-p="sammlung">📚 Sammlung</button><button data-p="charakter">🧑 Charakter</button><button data-p="ausbau">🏪 Ausbau</button><button data-p="hilfe">❓ Hilfe</button>
+</nav>
+<div class="panel" id="panel"><div class="card" id="panelCard"></div></div>
+<div id="welcome"><div class="card">
+<div style="font-size:44px">🎌👕🃏</div>
+<div style="font-style:italic;color:#cbbcff">Herzlich willkommen</div>
+<h1>LIOR'S <span>MANGA &amp; STREETWEAR</span> SIMULATOR</h1>
+<p class="sub">Erstelle deinen Charakter, baue deinen Manga- &amp; Fashion-Shop auf, öffne Booster-Packs und sammle seltene Karten!</p>
+<button class="btn big" id="startBtn">▶ Spiel starten</button>
+</div></div>
+<script>
+"use strict";
+/* ===== Daten (modular: neue Inhalte einfach hier ergänzen / per Admin) ===== */
+const BRANDS=["Nike","Adidas","Hermès","Jordan","Puma","Gucci","Louis Vuitton"];
+const CLOTHING=[["T-Shirt",35,70],["Hoodie",65,130],["Trainingsanzug",95,190],["Jeans",70,145],["Jogginghose",55,115],["Shorts",40,85],["Schuhe",110,230],["Cap",30,65],["Jacke",130,270],["Accessoire",45,95]];
+const SERIES=[["Dragon Ball","🐉","#ff8c1a"],["Naruto","🍥","#ffcf3f"],["Pokémon","⚡","#ffd91a"],["One Piece","🏴‍☠️","#e63946"],["Demon Slayer","🗡️","#2a9d8f"],["Jujutsu Kaisen","👁️","#4361ee"]];
+const MANGA_ITEMS=[["Manga-Buch",9,19,1],["Anime-Poster",7,16,1],["Schlüsselanhänger",5,13,1],["Plüschtier",14,32,2],["Figur",28,65,2],["Sammelbox",45,110,3],["Sammlerartikel",90,220,3]];
+const BOOSTERS=[["Pokémon-Booster","⚡",12,1],["Naruto-Booster","🍥",12,1],["Dragon-Ball-Booster","🐉",14,2],["One-Piece-Booster","🏴‍☠️",14,2]];
+const RARITIES=[["Common",.46,6,"#9aa3ad"],["Uncommon",.27,14,"#3ecf6f"],["Rare",.15,35,"#3e9bff"],["Epic",.075,95,"#b45cff"],["Legendary",.035,280,"#ffb020"],["Secret Rare",.01,900,"#ff5d8f"]];
+const CARD_NAMES={"Pokémon":["Pikachu","Glurak","Evoli","Mewtu","Relaxo","Gengar"],"Naruto":["Naruto","Sasuke","Kakashi","Sakura","Itachi","Gaara"],"Dragon Ball":["Son Goku","Vegeta","Gohan","Piccolo","Frieza","Broly"],"One Piece":["Ruffy","Zorro","Nami","Sanji","Ace","Shanks"]};
+const EXPANSIONS=[["shelf","Neues Regal",600,1,"Mehr Platz für Produkte"],["poster","Posterwand",450,1,"Poster von Goku, Naruto & Co."],["vitrine","Vitrine",900,2,"Seltene Figuren sicher zeigen"],["abteilung","Neue Abteilung",2500,5,"Mehr Kunden kommen"],["mitarbeiter","Mitarbeiter einstellen",1800,3,"Hilft verkaufen & auffüllen"],["deko","Dekoration",500,1,"Schönerer Laden, mehr Kunden"],["raum","Grösserer Raum",5000,5,"Dein Geschäft wächst"]];
+const LEVELS=[0,300,800,1600,2800,4500,7000,10500,15500,23000]; // XP für Level 1..10
+const HAIRSTYLES=["Taper Fade","Undercut","Locken","Lang","Irokese","Glatze"];
+const HAIRCOLORS=["#1c1410","#4a2c17","#8a5a2b","#d9b36c","#c0c0c0","#3e9bff","#ff5d8f","#b45cff"];
+const SKINS=["#ffe0bd","#f1c27d","#e0ac69","#c68642","#8d5524","#5c3a21"];
+const EYECOLORS=["#3b2a1a","#5a3a1a","#2e6b30","#2a5d9f","#666","#7a3fa0"];
+const OUTFITS=[["Schwarz","#1a1a22"],["Weiss","#f2f2f2"],["Grau","#6b7280"],["Blau","#2456c8"],["Rot","#c81e2b"],["Lila","#7c3aed"],["Grün","#1e7a46"],["Orange","#f2760a"]];
+const SAVE_KEY="manga_save_v1", ADMIN_KEY="manga_admin_hash";
+const fmt=n=>"CHF "+Math.round(n).toLocaleString("de-CH");
+const levelOf=xp=>{let l=1;LEVELS.forEach((t,i)=>{if(xp>=t)l=i+1});return l};
+function rollRarity(r=Math.random()){let a=0;for(const x of RARITIES){a+=x[1];if(r<a)return x}return RARITIES[0]}
+function makeCard(series){const r=rollRarity();const names=CARD_NAMES[series]||[series+" Held"];const name=names[Math.floor(Math.random()*names.length)];
+ return {id:series+"|"+name+"|"+r[0],series,name,rarity:r[0],value:Math.round(r[2]*(0.8+Math.random()*0.5)),emo:(SERIES.find(s=>s[0]===series)||["","🃏"])[1]}}
+function defaultState(){return {money:5000,xp:0,sales:0,stock:{},prices:{},collection:{},wardrobe:[],outfits:[],expansions:{},employees:0,customProducts:[],customCards:[],
+ character:null,started:false,unlockedAll:false}}
+let S=defaultState();
+try{const raw=localStorage.getItem(SAVE_KEY);if(raw)S=Object.assign(defaultState(),JSON.parse(raw))}catch(e){}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+/* Produktliste aus Daten bauen */
+function allProducts(){const p=[];
+ for(const b of BRANDS)for(const c of CLOTHING)p.push({id:"f:"+b+":"+c[0],name:b+" "+c[0],cat:"Fashion",brand:b,cost:c[1],price:c[2],lvl:b==="Hermès"||b==="Gucci"||b==="Louis Vuitton"?3:1,emo:"👕"});
+ for(const s of SERIES)for(const m of MANGA_ITEMS)p.push({id:"m:"+s[0]+":"+m[0],name:s[0]+" "+m[0],cat:s[0],cost:m[1],price:m[2],lvl:m[3],emo:s[1]});
+ for(const b of BOOSTERS)p.push({id:"b:"+b[0],name:b[0],cat:"Booster",cost:b[2],price:b[2]*2,lvl:b[3],emo:b[1],booster:b[0].replace("-Booster","")});
+ return p.concat(S.customProducts||[])}
+const prod=id=>allProducts().find(p=>p.id===id);
+const priceOf=p=>S.prices[p.id]||p.price;
+const lvl=()=>levelOf(S.xp);
+const canUse=p=>S.unlockedAll||lvl()>=p.lvl;
+function addXP(n){const before=lvl();S.xp+=n;if(lvl()>before)toast("🎉 Level "+lvl()+" erreicht! Neue Produkte freigeschaltet!")}
+let toastT;function toast(t){const e=document.getElementById("toast");e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2600)}
+function hud(){const l=lvl(),next=LEVELS[l]||LEVELS[9],prev=LEVELS[l-1]||0,pct=l>=10?100:Math.min(100,(S.xp-prev)/(next-prev)*100);
+ document.getElementById("hud").innerHTML=`<b>${fmt(S.money)}</b> · Level ${l} · ${S.xp} XP<br>${S.character?S.character.name:""} · Verkäufe: ${S.sales}<div class="xpbar"><i style="width:${pct}%"></i></div>`}
+/* ===== 3D-Szene ===== */
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x1a1428);scene.fog=new THREE.Fog(0x1a1428,26,60);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,100);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+document.getElementById("gl").appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xfff2e0,0x33254f,.75));
+const sun=new THREE.DirectionalLight(0xffe8c4,1.15);sun.position.set(8,11,9);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-14;sun.shadow.camera.right=14;sun.shadow.camera.top=14;sun.shadow.camera.bottom=-14;scene.add(sun);
+[[-5,3.6,-3],[5,3.6,-3],[0,3.6,3]].forEach(p=>{const l=new THREE.PointLight(0xffd9a0,.55,15);l.position.set(...p);scene.add(l)});
+const M=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+function box(w,h,d,c,x=0,y=0,z=0,r=.75){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c,r));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o}
+function cyl(rt,rb,h,c,x=0,y=0,z=0){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,18),M(c,.6));o.position.set(x,y,z);o.castShadow=true;return o}
+function canvasTex(w,h,draw){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+/* Boden mit Dielen */
+const floorTex=canvasTex(512,512,(g)=>{g.fillStyle="#8a5a33";g.fillRect(0,0,512,512);
+ for(let i=0;i<8;i++){g.fillStyle=i%2?"#96683f":"#7f5734";g.fillRect(0,i*64,512,62);g.fillStyle="#5e3d20";g.fillRect(0,i*64,512,2);
+  for(let j=0;j<26;j++){g.fillStyle="rgba(60,35,15,.18)";g.fillRect(Math.random()*512,i*64+Math.random()*58,40+Math.random()*70,2)}}});
+floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(4,3);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(19,14),new THREE.MeshStandardMaterial({map:floorTex,roughness:.55}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const carpet=box(7,.03,4.6,0x5b21b6,-.5,.02,.6,.95);scene.add(carpet);
+const carpetIn=box(6.5,.035,4.1,0x7c3aed,-.5,.025,.6,.95);scene.add(carpetIn);
+/* Wände + Decke */
+const wallC=0xf0e6d2;
+scene.add(box(19,4.4,.3,wallC,0,2.2,-7),box(.3,4.4,14,0xe8dcc4,-9.5,2.2,0),box(.3,4.4,14,0xe8dcc4,9.5,2.2,0),box(19,.25,14,0xf6efe0,0,4.45,0));
+[-6,0,6].forEach(x=>scene.add(box(.35,.3,14,0x4a3220,x,4.25,0)));
+/* Front mit Schaufenster + Tür */
+scene.add(box(5.5,4.4,.3,wallC,-6.75,2.2,7),box(4.5,4.4,.3,wallC,7.25,2.2,7),box(9,1.1,.3,wallC,.5,3.85,7));
+const glass=new THREE.Mesh(new THREE.PlaneGeometry(7.6,3.2),new THREE.MeshPhysicalMaterial({color:0xbfe3ff,transparent:true,opacity:.22,roughness:.1}));
+glass.position.set(1.2,1.7,7);scene.add(glass);
+for(let i=0;i<5;i++)scene.add(box(.12,3.3,.12,0x2c1e4d,-2.4+i*1.8,1.7,7));
+scene.add(box(1.5,3.3,.1,0x8fd0ff,-3.4,1.65,7));
+const openTex=canvasTex(256,128,(g)=>{g.fillStyle="#123d24";g.fillRect(0,0,256,128);g.fillStyle="#7dffb0";g.font="bold 58px Georgia";g.textAlign="center";g.fillText("OFFEN",128,84)});
+const openSign=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.55),new THREE.MeshBasicMaterial({map:openTex,side:THREE.DoubleSide}));
+openSign.position.set(-3.4,2.2,6.9);openSign.rotation.y=Math.PI;scene.add(openSign);
+/* draussen: Strasse, Häuser, Bäume */
+scene.add(box(40,.05,7,0x3a3f46,0,-.02,12));
+for(let i=0;i<8;i++)scene.add(box(1.6,.06,.22,0xffffff,-14+i*4,.02,12));
+[[-11,0xf2c9bb],[-4,0xbcd9ea],[4,0xf6e3a1],[12,0xd8c7f2]].forEach(([x,c])=>{scene.add(box(6,8,4,c,x,4,19));
+ for(let r=0;r<3;r++)for(let k=0;k<3;k++)scene.add(box(.9,1.1,.1,0xfff3b0,x-1.8+k*1.8,2+r*2.2,16.95))});
+[-8,-1,7].forEach(x=>{scene.add(cyl(.14,.18,1.8,0x5e3d20,x,.9,9.5));
+ const cr=new THREE.Mesh(new THREE.SphereGeometry(1.15,14,12),M(0x2e7d46,.9));cr.position.set(x,2.7,9.5);cr.castShadow=true;scene.add(cr)});
+/* Ladenschild */
+const signTex=canvasTex(1400,170,(g,w,h)=>{g.fillStyle="#1d1433";g.fillRect(0,0,w,h);g.strokeStyle="#ffd166";g.lineWidth=7;g.strokeRect(12,12,w-24,h-24);
+ g.fillStyle="#ffd166";g.font="bold 74px Georgia";g.textAlign="center";g.fillText("MANGA & STREETWEAR",w/2,112)});
+const sign=new THREE.Mesh(new THREE.BoxGeometry(8.6,1.05,.18),[M(0x1d1433),M(0x1d1433),M(0x1d1433),M(0x1d1433),new THREE.MeshBasicMaterial({map:signTex}),M(0x1d1433)]);
+sign.position.set(0,3.72,-6.8);scene.add(sign);
+/* Poster */
+const POSTERS=[["SON GOKU","#ff8c1a","🐉"],["VEGETA","#2456c8","👑"],["NARUTO","#ffcf3f","🍥"],["SASUKE","#3a3f6b","⚡"],["PIKACHU","#ffd91a","⚡"],["RUFFY","#e63946","🏴‍☠️"]];
+function poster(name,color,emo,x,y,z,ry=0){const tex=canvasTex(300,420,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,color);gr.addColorStop(1,"#17102b");
+ g.fillStyle=gr;g.fillRect(0,0,w,h);g.strokeStyle="#ffd166";g.lineWidth=8;g.strokeRect(10,10,w-20,h-20);
+ g.font="130px serif";g.textAlign="center";g.fillText(emo,w/2,215);
+ g.fillStyle="rgba(0,0,0,.55)";g.beginPath();g.arc(w/2,150,62,0,7);g.fill();
+ g.fillStyle="#fff";g.font="bold 40px Georgia";g.fillText(name,w/2,345);g.font="22px Georgia";g.fillStyle="#ffd166";g.fillText("★ ANIME ★",w/2,385)});
+ const p=new THREE.Mesh(new THREE.PlaneGeometry(1.25,1.75),new THREE.MeshStandardMaterial({map:tex,roughness:.6}));
+ p.position.set(x,y,z);p.rotation.y=ry;scene.add(p);return p}
+poster(...POSTERS[0],-7.6,2.5,-6.82);poster(...POSTERS[2],-6.05,2.5,-6.82);
+poster(...POSTERS[4],6.05,2.5,-6.82);poster(...POSTERS[5],7.6,2.5,-6.82);
+const posterWall=new THREE.Group();posterWall.visible=false;scene.add(posterWall);
+[POSTERS[1],POSTERS[3]].forEach((p,i)=>{const q=poster(p[0],p[1],p[2],-9.3,2.5,-2+i*3.4,Math.PI/2);posterWall.attach(q)});
+/* Regale mit Manga */
+const bookColors=[0xe63946,0xff8c1a,0xffd91a,0x2a9d8f,0x4361ee,0xb45cff,0xff5d8f,0x3ecf6f];
+function shelf(x,z,ry=0){const g=new THREE.Group();
+ g.add(box(2.7,2.8,.14,0x3a2a18,0,1.4,-.28));
+ for(let s=0;s<4;s++){const y=.45+s*.62;g.add(box(2.7,.07,.62,0x6b4423,0,y,0));
+  for(let i=0;i<11;i++){if(Math.random()<.14)continue;const b=box(.16,.42+Math.random()*.1,.34,bookColors[(i+s)%8],-1.18+i*.235,y+.26,0,.6);b.rotation.z=(Math.random()-.5)*.05;g.add(b)}}
+ g.add(box(2.7,.1,.66,0x2c1e4d,0,2.86,0));
+ const led=box(2.6,.05,.05,0xffe2ae,0,2.78,.3);led.material.emissive=new THREE.Color(0xffca7a);g.add(led);
+ g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);return g}
+shelf(-3.1,-6.35);shelf(0,-6.35);shelf(3.1,-6.35);
+const extraShelf=shelf(-6.2,-6.35);extraShelf.visible=false;
+shelf(-9,-3.4,Math.PI/2);shelf(-9,.2,Math.PI/2);
+/* Kleiderständer rechts */
+function rack(z){const g=new THREE.Group();
+ g.add(cyl(.04,.04,1.7,0x9aa3ad,-1.1,.85,0),cyl(.04,.04,1.7,0x9aa3ad,1.1,.85,0));
+ const bar=cyl(.035,.035,2.3,0xc0c6ce,0,1.68,0);bar.rotation.z=Math.PI/2;g.add(bar);
+ const cols=[0x1a1a22,0xf2f2f2,0xc81e2b,0x2456c8,0x7c3aed,0xf2760a,0x1e7a46,0xffd91a];
+ for(let i=0;i<8;i++){const x=-.95+i*.27;g.add(box(.24,.78,.09,cols[i],x,1.22,0,.9));g.add(box(.24,.2,.1,cols[i],x,.72,0,.9))}
+ g.add(box(2.4,.08,.6,0x3a2a18,0,.04,0));
+ for(let i=0;i<4;i++)g.add(box(.34,.16,.24,cols[(i*2)%8],-.85+i*.57,.17,0,.7));
+ g.position.set(8.55,0,z);g.rotation.y=-Math.PI/2;scene.add(g);return g}
+rack(-3.6);rack(-.4);rack(2.8);
+/* Marken-Schilder über den Ständern */
+BRANDS.slice(0,3).forEach((b,i)=>{const tex=canvasTex(420,110,(g,w,h)=>{g.fillStyle="#17102b";g.fillRect(0,0,w,h);
+ g.strokeStyle="#ffd166";g.lineWidth=5;g.strokeRect(6,6,w-12,h-12);g.fillStyle="#fff";g.font="bold 52px Georgia";g.textAlign="center";g.fillText(b.toUpperCase(),w/2,74)});
+ const p=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.5),new THREE.MeshBasicMaterial({map:tex}));
+ p.position.set(9.3,2.55,-3.6+i*3.2);p.rotation.y=-Math.PI/2;scene.add(p)});
+/* Vitrinen + Mitteltisch + Kasse + Lager */
+const vitrine=new THREE.Group();
+vitrine.add(box(2.2,.95,.8,0x241640,0,.48,0));
+const vglass=new THREE.Mesh(new THREE.BoxGeometry(2.1,.75,.7),new THREE.MeshPhysicalMaterial({color:0xcfe8ff,transparent:true,opacity:.28,roughness:.08}));
+vglass.position.y=1.35;vitrine.add(vglass);
+for(let i=0;i<4;i++){vitrine.add(cyl(.13,.16,.34,bookColors[i*2],-.75+i*.5,1.14,0));
+ const hd=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),M(0xf1c27d,.6));hd.position.set(-.75+i*.5,1.43,0);vitrine.add(hd)}
+vitrine.position.set(-.5,0,-3.4);scene.add(vitrine);
+const table=cyl(1.05,1.15,.12,0x3a2a18,-.5,.82,1.2);scene.add(table);scene.add(cyl(.12,.16,.8,0x2c1e4d,-.5,.4,1.2));
+for(let i=0;i<6;i++){const a=i/6*Math.PI*2;scene.add(box(.3,.42,.08,bookColors[i],-.5+Math.cos(a)*.62,1.1,1.2+Math.sin(a)*.62,.5))}
+scene.add(box(3.4,1.05,1,0x241640,5.6,.53,4.6),box(3.55,.09,1.15,0xffd166,5.6,1.1,4.6,.35));
+scene.add(box(.62,.45,.08,0x111827,5,.1+1.32,4.35));scene.add(box(.5,.34,.03,0x7dd3fc,5,1.42,4.3));
+const kasseTex=canvasTex(420,120,(g,w,h)=>{g.fillStyle="#1d1433";g.fillRect(0,0,w,h);g.fillStyle="#ffd166";g.font="bold 62px Georgia";g.textAlign="center";g.fillText("KASSE",w/2,82)});
+const kasse=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.5),new THREE.MeshBasicMaterial({map:kasseTex}));
+kasse.position.set(5.6,2.35,5.16);scene.add(kasse);
+for(let i=0;i<3;i++)scene.add(box(.34,.44,.2,bookColors[i+2],6.7,.22,5.5-i*.05,.8));
+/* kleines Lager links hinten */
+const lager=new THREE.Group();
+for(let s=0;s<4;s++)lager.add(box(1.7,.06,.55,0x5a6068,0,.35+s*.5,0));
+[-.82,.82].forEach(x=>lager.add(box(.07,1.95,.55,0x454b52,x,.98,0)));
+for(let i=0;i<7;i++)lager.add(box(.42,.34,.42,0xb08954,-.55+(i%3)*.55,.55+Math.floor(i/3)*.5,0,.9));
+lager.position.set(-8.4,0,-6.2);scene.add(lager);
+const lagerTex=canvasTex(320,110,(g,w,h)=>{g.fillStyle="#1d1433";g.fillRect(0,0,w,h);g.fillStyle="#ffd166";g.font="bold 56px Georgia";g.textAlign="center";g.fillText("LAGER",w/2,76)});
+const lagerSign=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.42),new THREE.MeshBasicMaterial({map:lagerTex}));
+lagerSign.position.set(-8.4,2.25,-5.9);scene.add(lagerSign);
+/* Pflanzen, Bank, Lampen, Deko */
+function plant(x,z){scene.add(cyl(.26,.2,.45,0xb4552d,x,.23,z));
+ for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const leaf=new THREE.Mesh(new THREE.ConeGeometry(.13,.85,7),M(0x2e7d46,.85));
+  leaf.position.set(x+Math.cos(a)*.18,.85,z+Math.sin(a)*.18);leaf.rotation.z=Math.cos(a)*.45;leaf.rotation.x=-Math.sin(a)*.45;leaf.castShadow=true;scene.add(leaf)}}
+plant(-8.6,5.9);plant(8.6,5.9);plant(-8.6,-.9);
+scene.add(box(2.2,.5,.75,0x0f766e,-6.8,.45,4.6,.9),box(2.2,.65,.18,0x115e59,-6.8,.95,4.95,.9));
+const deko=new THREE.Group();deko.visible=false;scene.add(deko);
+for(let i=0;i<10;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),M(bookColors[i%8],.4));
+ b.position.set(-7+i*1.55,3.55,-5.6+((i%2)*.5));deko.add(b)}
+[-5,0,5].forEach(x=>{scene.add(cyl(.02,.02,.8,0x222,x,4.05,-1));
+ const shade=new THREE.Mesh(new THREE.ConeGeometry(.42,.45,18,1,true),M(0xd4a017,.35,.6));shade.position.set(x,3.55,-1);scene.add(shade);
+ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),new THREE.MeshBasicMaterial({color:0xffe9b8}));bulb.position.set(x,3.42,-1);scene.add(bulb)});
+/* Ego-Arme */
+const arms=new THREE.Group();camera.add(arms);scene.add(camera);
+let armMeshes=[];
+function buildArms(){armMeshes.forEach(a=>arms.remove(a));armMeshes=[];
+ const c=S.character||{outfit:"#1a1a22",skin:"#f1c27d"};
+ [-1,1].forEach(s=>{const g=new THREE.Group();
+  const sleeve=cyl(.075,.09,.52,new THREE.Color(c.outfit).getHex(),0,0,0);sleeve.rotation.x=1.15;g.add(sleeve);
+  const hand=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),M(new THREE.Color(c.skin).getHex(),.6));
+  hand.position.set(0,-.06,-.3);hand.scale.set(.85,.7,1.15);g.add(hand);
+  g.position.set(s*.34,-.34,-.55);g.rotation.y=-s*.18;arms.add(g);armMeshes.push(g)});
+ const watch=cyl(.095,.095,.05,0xd7dde6,0,0,0);watch.rotation.x=1.15;watch.position.set(0,.02,.12);
+ if(armMeshes[0])armMeshes[0].add(watch)}
+/* Figuren (Kunden/Mitarbeiter) */
+function figure(skin,hair,hairStyle,shirt,pants){const g=new THREE.Group();
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.165,16,13),M(skin,.6));head.position.y=1.62;head.castShadow=true;g.add(head);
+ [-1,1].forEach(s=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.02,8,8),M(0x1a1a1a,.4));
+  eye.position.set(s*.06,1.66,.15);g.add(eye);
+  const brow=box(.055,.014,.01,0x2a1a10,s*.06,1.715,.155);g.add(brow)});
+ const nose=new THREE.Mesh(new THREE.ConeGeometry(.025,.07,8),M(skin,.6));nose.position.set(0,1.6,.17);nose.rotation.x=1.35;g.add(nose);
+ const mouth=new THREE.Mesh(new THREE.TorusGeometry(.04,.011,8,14,Math.PI),M(0x9c4a3c,.6));
+ mouth.position.set(0,1.53,.15);mouth.rotation.z=Math.PI;g.add(mouth);
+ if(hairStyle!=="Glatze"){const cap=new THREE.Mesh(new THREE.SphereGeometry(.175,16,12,0,Math.PI*2,0,Math.PI*.55),M(hair,.85));
+  cap.position.y=1.66;cap.castShadow=true;g.add(cap);
+  if(hairStyle==="Lang")g.add(box(.3,.55,.1,hair,0,1.32,-.13,.9));
+  if(hairStyle==="Locken")for(let i=0;i<7;i++){const a=i/7*Math.PI*2;const b=new THREE.Mesh(new THREE.SphereGeometry(.07,9,8),M(hair,.9));
+   b.position.set(Math.cos(a)*.13,1.76,Math.sin(a)*.13);g.add(b)}
+  if(hairStyle==="Irokese")g.add(box(.07,.24,.3,hair,0,1.86,0,.9))}
+ const torso=cyl(.21,.17,.62,shirt,0,1.12,0);torso.scale.z=.72;g.add(torso);
+ const limbs={};
+ [-1,1].forEach(s=>{const arm=cyl(.055,.048,.58,shirt,s*.3,1.14,0);arm.geometry.translate(0,-.24,0);arm.position.y=1.38;g.add(arm);
+  const hand=new THREE.Mesh(new THREE.SphereGeometry(.055,9,8),M(skin,.6));hand.position.y=-.55;arm.add(hand);
+  const leg=cyl(.075,.06,.82,pants,s*.11,.82,0);leg.geometry.translate(0,-.36,0);leg.position.y=.84;g.add(leg);
+  leg.add(box(.13,.07,.27,0xf2f2f2,0,-.78,.05,.7));
+  limbs[s<0?"al":"ar"]=arm;limbs[s<0?"ll":"lr"]=leg});
+ g.userData.limbs=limbs;return g}
+const SKIN_HEX=SKINS.map(c=>new THREE.Color(c).getHex()),HAIR_HEX=HAIRCOLORS.map(c=>new THREE.Color(c).getHex());
+const SHIRTS=[0xe63946,0x2456c8,0xffd91a,0x2a9d8f,0xb45cff,0xf2f2f2,0x1a1a22,0xf2760a];
+let customers=[],employee=null,spawnT=2,rushT=0;
+function spawnCustomer(){const f=figure(SKIN_HEX[Math.floor(Math.random()*6)],HAIR_HEX[Math.floor(Math.random()*5)],
+ HAIRSTYLES[Math.floor(Math.random()*6)],SHIRTS[Math.floor(Math.random()*8)],[0x2b3a55,0x1a1a22,0x6b7280,0x8a5a2b][Math.floor(Math.random()*4)]);
+ f.position.set(-3.4,0,6.4);scene.add(f);
+ const targets=[[-3,-4.6],[0,-4.6],[3,-4.6],[7.2,-3.6],[7.2,-.4],[7.2,2.8],[-7.6,-3.4],[-.5,-2.2]];
+ customers.push({g:f,state:"in",t:0,target:targets[Math.floor(Math.random()*targets.length)],
+  budget:60+Math.random()*900,phase:Math.random()*7})}
+function applyExpansions(){extraShelf.visible=!!S.expansions.shelf;posterWall.visible=!!S.expansions.poster;
+ vitrine.visible=true;deko.visible=!!S.expansions.deko;
+ if(S.expansions.mitarbeiter&&!employee){employee=figure(0xf1c27d,0x1c1410,"Taper Fade",0x7c3aed,0x1a1a22);
+  employee.position.set(4.2,0,3.7);employee.rotation.y=Math.PI;scene.add(employee)}}
+/* Verkauf an Kunden */
+function customerBuy(c){const avail=allProducts().filter(p=>(S.stock[p.id]||0)>0&&canUse(p)&&priceOf(p)<=c.budget);
+ if(!avail.length)return;const p=avail[Math.floor(Math.random()*avail.length)];
+ const n=Math.min(S.stock[p.id],Math.random()<.3?2:1);
+ S.stock[p.id]-=n;const total=priceOf(p)*n;S.money+=total;S.sales+=n;addXP(120*n);
+ toast("💰 "+n+"× "+p.name+" verkauft: +"+fmt(total));hud();save()}
+/* Steuerung: Ego, Joystick + Kamera gleichzeitig (Multitouch) */
+let px=0,pz=3.4,yaw=0,pitch=-.04,keys={},joyVec={x:0,y:0},joyId=null,camId=null,camLast=null,walkPhase=0;
+const joyEl=document.getElementById("joy"),stickEl=document.getElementById("stick");
+joyEl.addEventListener("pointerdown",e=>{joyId=e.pointerId;joyEl.setPointerCapture(e.pointerId);moveJoy(e);e.preventDefault()});
+joyEl.addEventListener("pointermove",e=>{if(e.pointerId===joyId)moveJoy(e)});
+const endJoy=e=>{if(e.pointerId===joyId){joyId=null;joyVec={x:0,y:0};stickEl.style.transform="translate(-50%,-50%)"}};
+joyEl.addEventListener("pointerup",endJoy);joyEl.addEventListener("pointercancel",endJoy);
+function moveJoy(e){const r=joyEl.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+ const d=Math.hypot(dx,dy),max=42;if(d>max){dx*=max/d;dy*=max/d}
+ stickEl.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;joyVec={x:dx/max,y:dy/max}}
+const glEl=renderer.domElement;
+glEl.addEventListener("pointerdown",e=>{if(camId===null){camId=e.pointerId;camLast={x:e.clientX,y:e.clientY}}});
+glEl.addEventListener("pointermove",e=>{if(e.pointerId===camId&&camLast){
+ yaw-=(e.clientX-camLast.x)*.005;pitch=Math.max(-1.1,Math.min(1.1,pitch-(e.clientY-camLast.y)*.004));
+ camLast={x:e.clientX,y:e.clientY}}});
+const endCam=e=>{if(e.pointerId===camId){camId=null;camLast=null}};
+glEl.addEventListener("pointerup",endCam);glEl.addEventListener("pointercancel",endCam);
+addEventListener("keydown",e=>keys[e.key.toLowerCase()]=true);
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+let last=performance.now();
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
+ let fwd=-joyVec.y,str=joyVec.x;
+ if(keys.w||keys.arrowup)fwd+=1;if(keys.s||keys.arrowdown)fwd-=1;
+ if(keys.a||keys.arrowleft)str-=1;if(keys.d||keys.arrowright)str+=1;
+ const sp=3.4*dt,sin=Math.sin(yaw),cos=Math.cos(yaw);
+ px+=(-sin*fwd+cos*str)*sp;pz+=(-cos*fwd-sin*str)*sp;
+ px=Math.max(-8.9,Math.min(8.9,px));pz=Math.max(-6.2,Math.min(6.4,pz));
+ if(Math.abs(fwd)+Math.abs(str)>.1)walkPhase+=dt*9;
+ camera.position.set(px,1.66+Math.sin(walkPhase)*.03,pz);
+ camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;
+ armMeshes.forEach((a,i)=>{a.position.y=-.34+Math.sin(walkPhase+(i?Math.PI:0))*.022});
+ /* Kunden */
+ spawnT-=dt;const maxC=3+(S.expansions.abteilung?3:0)+(S.expansions.deko?1:0)+(rushT>0?4:0);
+ if(spawnT<=0){spawnT=rushT>0?2.5:6+Math.random()*5;if(customers.length<maxC)spawnCustomer()}
+ if(rushT>0)rushT-=dt;
+ for(let i=customers.length-1;i>=0;i--){const c=customers[i];c.t+=dt;
+  let tx,tz;if(c.state==="in"){tx=c.target[0];tz=c.target[1]}
+  else if(c.state==="kasse"){tx=5.6;tz=5.7}else{tx=-3.4;tz=6.6}
+  const dx=tx-c.g.position.x,dz=tz-c.g.position.z,d=Math.hypot(dx,dz);
+  if(d>.18){c.g.position.x+=dx/d*dt*1.35;c.g.position.z+=dz/d*dt*1.35;c.g.rotation.y=Math.atan2(dx,dz);
+   c.phase+=dt*8;const L=c.g.userData.limbs,s=Math.sin(c.phase)*.55;
+   L.al.rotation.x=s;L.ar.rotation.x=-s;L.ll.rotation.x=-s;L.lr.rotation.x=s;
+   c.g.position.y=Math.abs(Math.sin(c.phase))*.04}
+  else{const L=c.g.userData.limbs;L.al.rotation.x=L.ar.rotation.x=L.ll.rotation.x=L.lr.rotation.x=0;c.g.position.y=0;
+   if(c.state==="in"&&c.t>2.2){c.state="kasse";c.t=0}
+   else if(c.state==="kasse"&&c.t>1){customerBuy(c);if(S.employees>0&&Math.random()<.6)customerBuy(c);c.state="out";c.t=0}
+   else if(c.state==="out"){scene.remove(c.g);customers.splice(i,1)}}}
+ if(employee)employee.rotation.y=Math.PI+Math.sin(now*.0006)*.5;
+ renderer.render(scene,camera)}
+requestAnimationFrame(loop);
+/* ===== UI / Panels ===== */
+const panel=document.getElementById("panel"),pc=document.getElementById("panelCard");
+function openPanel(html){pc.innerHTML=`<button class="close" onclick="closePanel()">✕</button>`+html;panel.classList.add("open")}
+function closePanel(){panel.classList.remove("open")}
+panel.addEventListener("pointerdown",e=>{if(e.target===panel)closePanel()});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function previewSVG(ch){const hair=ch.hairstyle==="Glatze"?"":`<path d="M70 62 a30 30 0 0 1 60 0 l0 ${ch.hairstyle==="Lang"?70:14} l-12 0 l0 ${ch.hairstyle==="Lang"?-56:-8} a20 16 0 0 0 -36 0 l0 ${ch.hairstyle==="Lang"?56:8} l-12 0 z" fill="${ch.hair}"/>`;
+ return `<svg width="150" height="210" viewBox="0 0 200 280"><rect x="55" y="118" width="90" height="95" rx="22" fill="${ch.outfit}"/>
+ <rect x="30" y="122" width="26" height="80" rx="13" fill="${ch.outfit}"/><rect x="144" y="122" width="26" height="80" rx="13" fill="${ch.outfit}"/>
+ <circle cx="43" cy="208" r="13" fill="${ch.skin}"/><circle cx="157" cy="208" r="13" fill="${ch.skin}"/>
+ <rect x="66" y="210" width="28" height="62" rx="10" fill="#2b3a55"/><rect x="106" y="210" width="28" height="62" rx="10" fill="#2b3a55"/>
+ <circle cx="100" cy="72" r="42" fill="${ch.skin}"/>${hair}
+ <circle cx="85" cy="74" r="5" fill="${ch.eyes}"/><circle cx="115" cy="74" r="5" fill="${ch.eyes}"/>
+ <path d="M88 94 q12 9 24 0" stroke="#9c4a3c" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`}
+let draft=null;
+function characterPanel(isNew){draft=Object.assign({name:"",hairstyle:"Taper Fade",hair:HAIRCOLORS[0],skin:SKINS[1],eyes:EYECOLORS[0],outfit:OUTFITS[0][1]},S.character||{});
+ const sw=(list,key)=>`<div class="swatches">${list.map(c=>`<div class="sw ${draft[key]===c?"sel":""}" style="background:${c}" onclick="setDraft('${key}','${c}')"></div>`).join("")}</div>`;
+ openPanel(`<h2>${isNew?"🧑 Erstelle deinen Charakter":"🧑 Charakter"}</h2>
+ <div class="sub">${isNew?"Wie sollst du heissen? Gestalte deinen eigenen Skin.":"Outfit, Frisur und mehr jederzeit ändern."}</div>
+ <div id="preview">${previewSVG(draft)}</div>
+ <label>Name</label><input id="chName" maxlength="20" placeholder="Dein Name" value="${esc(draft.name)}">
+ <label>Frisur</label><div class="chips">${HAIRSTYLES.map(h=>`<button class="chip ${draft.hairstyle===h?"sel":""}" onclick="setDraft('hairstyle','${h}')">${h}</button>`).join("")}</div>
+ <label>Haarfarbe</label>${sw(HAIRCOLORS,"hair")}<label>Hautfarbe</label>${sw(SKINS,"skin")}
+ <label>Augenfarbe</label>${sw(EYECOLORS,"eyes")}
+ <label>Outfit-Farbe</label><div class="chips">${OUTFITS.map(o=>`<button class="chip ${draft.outfit===o[1]?"sel":""}" onclick="setDraft('outfit','${o[1]}')">${o[0]}</button>`).join("")}</div>
+ <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+ <button class="btn gold" onclick="saveCharacter(${isNew})">${isNew?"▶ Los geht's!":"💾 Speichern"}</button>
+ ${isNew?"":`<button class="btn ghost" onclick="saveOutfit()">👕 Outfit speichern</button>
+ <button class="btn ghost" onclick="deleteSave()">🗑️ Spielstand löschen</button>`}</div>
+ ${!isNew&&S.outfits.length?`<h3>Gespeicherte Outfits</h3>`+S.outfits.map((o,i)=>`<div class="row"><span class="grow">${esc(o.name)}</span>
+ <button class="btn" onclick="loadOutfit(${i})">Anziehen</button></div>`).join(""):""}
+ ${!isNew?`<div class="sub" style="margin-top:12px">Spielstand: ${fmt(S.money)} · Level ${lvl()} · ${S.xp} XP · ${S.sales} Verkäufe</div>`:""}`)}
+function setDraft(k,v){const n=document.getElementById("chName");if(n)draft.name=n.value;draft[k]=v;
+ const isNew=!S.character;characterPanel(isNew)}
+function saveCharacter(isNew){draft.name=(document.getElementById("chName").value||"").trim()||"Spieler";
+ S.character={...draft};S.started=true;save();buildArms();hud();closePanel();
+ toast(isNew?("👋 Willkommen, "+S.character.name+"!"):"✅ Charakter gespeichert")}
+function saveOutfit(){S.outfits.push({name:"Outfit "+(S.outfits.length+1),...draft});save();toast("👕 Outfit gespeichert");characterPanel(false)}
+function loadOutfit(i){S.character={...S.outfits[i]};save();buildArms();hud();toast("👕 Outfit angezogen");characterPanel(false)}
+function deleteSave(){openPanel(`<h2>🗑️ Spielstand löschen?</h2><div class="sub">Wirklich löschen? Alles wird zurückgesetzt (Geld, Level, Sammlung, Ausbau). Dein Admin-Code bleibt erhalten.</div>
+ <div style="display:flex;gap:8px"><button class="btn gold" onclick="confirmDelete()">Ja, löschen</button>
+ <button class="btn ghost" onclick="characterPanel(false)">Abbrechen</button></div>`)}
+function confirmDelete(){const keep=S.character;S=defaultState();S.character=null;save();
+ applyExpansions();hud();toast("🗑️ Spielstand gelöscht");characterPanel(true)}
+/* Bestellen / Lager / Preise */
+let shopCat="Alle";
+function shopPanel(){const cats=["Alle","Fashion","Booster",...SERIES.map(s=>s[0])];
+ const list=allProducts().filter(p=>shopCat==="Alle"||p.cat===shopCat);
+ openPanel(`<h2>🛒 Bestellen & Lager</h2><div class="sub">${fmt(S.money)} · Level ${lvl()} · Kunden kaufen aus deinem Lager. Preis mit −/+ selbst bestimmen.</div>
+ <div class="chips">${cats.map(c=>`<button class="chip ${shopCat===c?"sel":""}" onclick="shopCat='${c}';shopPanel()">${c}</button>`).join("")}</div>
+ ${list.map(p=>{const ok=canUse(p);return `<div class="row"><span style="font-size:20px">${p.emo}</span>
+ <span class="grow"><b>${esc(p.name)}</b><small>Einkauf ${fmt(p.cost)} · Lager: ${S.stock[p.id]||0}${ok?"":" · 🔒 Level "+p.lvl}</small></span>
+ <button class="btn ghost" onclick="setPrice('${p.id}',-5)">−</button><b>${fmt(priceOf(p))}</b>
+ <button class="btn ghost" onclick="setPrice('${p.id}',5)">+</button>
+ <button class="btn" ${ok&&S.money>=p.cost*5?"":"disabled"} onclick="order('${p.id}',5)">5× kaufen</button></div>`}).join("")}`)}
+function setPrice(id,d){const p=prod(id);S.prices[id]=Math.max(1,priceOf(p)+d);save();shopPanel()}
+function order(id,n){const p=prod(id),cost=p.cost*n;if(S.money<cost||!canUse(p))return;
+ S.money-=cost;S.stock[id]=(S.stock[id]||0)+n;addXP(10);save();hud();toast("📦 "+n+"× "+p.name+" im Lager");shopPanel()}
+/* Fashion: kaufen, anprobieren, anziehen */
+function fashionPanel(){const list=allProducts().filter(p=>p.cat==="Fashion");
+ openPanel(`<h2>👕 Fashion-Shop</h2><div class="sub">Marken: ${BRANDS.join(", ")}. Kleidung kaufen, anprobieren und direkt anziehen. ${fmt(S.money)}</div>
+ <div id="preview">${previewSVG(S.character||draft||{hairstyle:"Taper Fade",hair:"#1c1410",skin:SKINS[1],eyes:EYECOLORS[0],outfit:"#1a1a22"})}</div>
+ ${list.map(p=>{const own=S.wardrobe.includes(p.id),ok=canUse(p);
+ return `<div class="row"><span class="grow"><b>${esc(p.name)}</b><small>${own?"Im Kleiderschrank":fmt(p.price)}${ok?"":" · 🔒 Level "+p.lvl}</small></span>
+ <button class="btn ghost" onclick="tryOn('${p.id}')">Anprobieren</button>
+ ${own?`<button class="btn" onclick="wear('${p.id}')">Anziehen</button>`
+ :`<button class="btn" ${ok&&S.money>=p.price?"":"disabled"} onclick="buyCloth('${p.id}')">Kaufen</button>`}</div>`}).join("")}`)}
+const clothColor=id=>OUTFITS[Math.abs([...id].reduce((a,c)=>a+c.charCodeAt(0),0))%OUTFITS.length][1];
+function tryOn(id){const ch={...(S.character||{}),outfit:clothColor(id)};
+ document.getElementById("preview").innerHTML=previewSVG(ch);toast("👀 Vorschau: "+prod(id).name)}
+function buyCloth(id){const p=prod(id);if(S.money<p.price)return;S.money-=p.price;S.wardrobe.push(id);addXP(30);save();hud();toast("👕 "+p.name+" gekauft!");fashionPanel()}
+function wear(id){if(!S.character)S.character={name:"Spieler",hairstyle:"Taper Fade",hair:HAIRCOLORS[0],skin:SKINS[1],eyes:EYECOLORS[0],outfit:"#1a1a22"};
+ S.character.outfit=clothColor(id);save();buildArms();toast("✨ "+prod(id).name+" angezogen");fashionPanel()}
+/* Booster öffnen */
+function boosterPanel(result){openPanel(`<h2>🃏 Booster-Packs</h2><div class="sub">Pack kaufen & öffnen: 5 zufällige Karten. Seltenheiten: Common → Secret Rare. ${fmt(S.money)}</div>
+ ${BOOSTERS.map(b=>{const p=allProducts().find(x=>x.booster===b[0].replace("-Booster",""));const ok=canUse(p);
+ return `<div class="row"><span style="font-size:24px">${b[1]}</span><span class="grow"><b>${b[0]}</b>
+ <small>${fmt(b[2])} · im Lager: ${S.stock[p.id]||0}${ok?"":" · 🔒 Level "+b[3]}</small></span>
+ <button class="btn" ${ok&&S.money>=b[2]?"":"disabled"} onclick="openBooster('${p.id}')">Kaufen & öffnen</button></div>`}).join("")}
+ ${result?`<h3>🎉 Deine Karten:</h3><div class="karten">${result.map(cardHTML).join("")}</div>`:""}`)}
+function cardHTML(c){const r=RARITIES.find(x=>x[0]===c.rarity)||RARITIES[0];
+ return `<div class="tcard r-${c.rarity.split(" ")[0]}"><div class="emo">${c.emo}</div><b>${esc(c.name)}</b>
+ <span style="color:${r[3]};font-weight:800">${c.rarity}</span><br><small>${esc(c.series)} · ${fmt(c.value)}</small></div>`}
+function openBooster(id){const p=prod(id);if(S.money<p.cost||!canUse(p))return;S.money-=p.cost;
+ const cards=[];for(let i=0;i<5;i++){const c=makeCard(p.booster);cards.push(c);
+  const ex=S.collection[c.id];if(ex)ex.count++;else S.collection[c.id]={...c,count:1}}
+ (S.customCards||[]).forEach(c=>{if(Math.random()<.05){const ex=S.collection[c.id];if(ex)ex.count++;else S.collection[c.id]={...c,count:1};cards.push(c)}});
+ addXP(50);save();hud();boosterPanel(cards);
+ const best=cards.sort((a,b)=>b.value-a.value)[0];if(best.value>=95)toast("🌟 "+best.rarity+": "+best.name+"!")}
+/* Sammlung */
+function sammlungPanel(){const cards=Object.values(S.collection).sort((a,b)=>b.value-a.value);
+ const total=cards.reduce((a,c)=>a+c.value*c.count,0);
+ openPanel(`<h2>📚 Meine Sammlung</h2><div class="sub">${cards.reduce((a,c)=>a+c.count,0)} Karten · Wert ${fmt(total)}</div>
+ ${cards.length?cards.map(c=>`<div class="row"><span style="font-size:22px">${c.emo}</span>
+ <span class="grow"><b>${esc(c.name)}</b> ×${c.count}<small>${c.rarity} · ${esc(c.series)} · ${fmt(c.value)} pro Karte</small></span>
+ <button class="btn gold" onclick="sellCard('${c.id}')">Verkaufen</button></div>`).join("")
+ :`<p class="sub">Noch keine Karten. Öffne ein Booster-Pack! 🃏</p>`}`)}
+function sellCard(id){const c=S.collection[id];if(!c)return;S.money+=c.value;c.count--;if(c.count<=0)delete S.collection[id];
+ S.sales++;addXP(40);save();hud();toast("💰 Karte verkauft: +"+fmt(c.value));sammlungPanel()}
+/* Ausbau */
+function ausbauPanel(){openPanel(`<h2>🏪 Geschäft ausbauen</h2><div class="sub">${fmt(S.money)} · Level ${lvl()}</div>
+ ${EXPANSIONS.map(e=>{const has=S.expansions[e[0]],ok=S.unlockedAll||lvl()>=e[3];
+ return `<div class="row"><span class="grow"><b>${e[1]}</b><small>${e[4]}${ok?"":" · 🔒 Level "+e[3]}</small></span>
+ ${has?`<b style="color:#3ecf6f">✓ Gebaut</b>`:`<button class="btn" ${ok&&S.money>=e[2]?"":"disabled"} onclick="buyExpansion('${e[0]}')">${fmt(e[2])}</button>`}</div>`}).join("")}`)}
+function buyExpansion(id){const e=EXPANSIONS.find(x=>x[0]===id);if(S.money<e[2])return;
+ S.money-=e[2];S.expansions[id]=true;if(id==="mitarbeiter")S.employees++;
+ addXP(150);save();applyExpansions();hud();toast("🏪 "+e[1]+" fertig!");ausbauPanel()}
+/* Hilfe */
+function hilfePanel(){openPanel(`<h2>❓ Hilfe</h2><div class="sub" style="font-size:14px;line-height:1.6">
+ 🎮 <b>Laufen:</b> Joystick links (vorne = vorwärts). <b>Kamera:</b> mit dem anderen Finger wischen — geht gleichzeitig!<br>
+ 🖥️ <b>PC:</b> WASD + Maus ziehen.<br>
+ 🛒 <b>Bestellen:</b> Produkte kaufen, Preise selbst bestimmen. Kunden kommen von allein und kaufen aus dem Lager.<br>
+ 👕 <b>Fashion:</b> Markenkleidung kaufen, anprobieren, anziehen.<br>
+ 🃏 <b>Booster:</b> Packs öffnen, seltene Karten sammeln oder verkaufen.<br>
+ 🏪 <b>Ausbau:</b> Regale, Posterwand, Vitrine, Mitarbeiter und mehr.<br>
+ ⭐ <b>Level:</b> Verkäufe geben XP und schalten neue Produkte frei (bis Level 10).<br>
+ 💾 Spielstand wird automatisch auf diesem Gerät gespeichert.</div>
+ <button class="btn ghost" onclick="deleteSave()">🗑️ Spielstand löschen</button>`)}
+/* Admin (versteckter goldener Punkt, Code setzt Besitzer selbst, nur Hash) */
+async function sha256(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));
+ return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+document.getElementById("adminDot").addEventListener("click",()=>{
+ const has=localStorage.getItem(ADMIN_KEY);
+ openPanel(`<h2>🔐 Admin</h2><div class="sub">${has?"Admin-Code eingeben.":"Erstes Mal: Setze deinen geheimen Admin-Code."}</div>
+ <input id="adminCode" type="password" placeholder="Admin-Code" autocomplete="off">
+ <div style="margin-top:12px"><button class="btn gold" onclick="adminLogin()">${has?"Einloggen":"Code setzen"}</button></div>`)});
+async function adminLogin(){const code=document.getElementById("adminCode").value;if(!code)return;
+ const hash=await sha256(code),stored=localStorage.getItem(ADMIN_KEY);
+ if(!stored){localStorage.setItem(ADMIN_KEY,hash);toast("🔐 Admin-Code gesetzt");adminPanel()}
+ else if(hash===stored)adminPanel();else toast("❌ Falscher Code")}
+function adminPanel(){openPanel(`<h2>👑 Admin-Menü</h2><div class="sub">${fmt(S.money)} · Level ${lvl()} · ${S.xp} XP</div>
+ <div style="display:flex;gap:7px;flex-wrap:wrap">
+ <button class="btn" onclick="S.money+=10000;save();hud();adminPanel()">+10'000 CHF</button>
+ <button class="btn" onclick="addXP(1000);save();hud();adminPanel()">+1'000 XP</button>
+ <button class="btn" onclick="S.xp=LEVELS[Math.min(9,lvl())];save();hud();adminPanel()">Level +1</button>
+ <button class="btn" onclick="S.unlockedAll=true;save();toast('🔓 Alles freigeschaltet');adminPanel()">Alles freischalten</button>
+ <button class="btn gold" onclick="rushT=60;closePanel();toast('🎉 Event: Kundenansturm!')">Event: Kundenansturm</button></div>
+ <h3>Neues Produkt hinzufügen</h3>
+ <label>Name</label><input id="npName" placeholder="z. B. Neue Nike Kollektion">
+ <label>Einkaufspreis / Verkaufspreis (CHF)</label>
+ <div style="display:flex;gap:7px"><input id="npCost" type="number" value="20"><input id="npPrice" type="number" value="45"></div>
+ <div style="margin-top:10px"><button class="btn" onclick="adminAddProduct()">Produkt hinzufügen</button></div>
+ <h3>Neue Karte hinzufügen</h3>
+ <label>Kartenname / Serie</label>
+ <div style="display:flex;gap:7px"><input id="ncName" placeholder="z. B. Ultra Goku">
+ <select id="ncSeries">${Object.keys(CARD_NAMES).map(s=>`<option>${s}</option>`).join("")}</select></div>
+ <div style="margin-top:10px"><button class="btn" onclick="adminAddCard()">Karte hinzufügen (Secret Rare)</button></div>`)}
+function adminAddProduct(){const name=document.getElementById("npName").value.trim();if(!name)return;
+ S.customProducts.push({id:"c:"+Date.now(),name,cat:"Fashion",cost:+document.getElementById("npCost").value||20,
+ price:+document.getElementById("npPrice").value||45,lvl:1,emo:"✨"});save();toast("✨ Produkt hinzugefügt");adminPanel()}
+function adminAddCard(){const name=document.getElementById("ncName").value.trim();if(!name)return;
+ const series=document.getElementById("ncSeries").value;
+ S.customCards.push({id:series+"|"+name+"|Secret Rare",series,name,rarity:"Secret Rare",value:1200,emo:"🌟"});
+ save();toast("🌟 Karte kann jetzt in Boostern kommen");adminPanel()}
+/* Navigation + Start */
+const PANELS={shop:shopPanel,fashion:fashionPanel,booster:()=>boosterPanel(),sammlung:sammlungPanel,
+ charakter:()=>characterPanel(false),ausbau:ausbauPanel,hilfe:hilfePanel};
+document.querySelectorAll("#bar button").forEach(b=>b.addEventListener("click",()=>PANELS[b.dataset.p]()));
+document.getElementById("startBtn").addEventListener("click",()=>{
+ document.getElementById("welcome").style.display="none";
+ if(!S.character)characterPanel(true);else toast("👋 Willkommen zurück, "+S.character.name+"!")});
+buildArms();applyExpansions();hud();
+</script>
+</body></html>
