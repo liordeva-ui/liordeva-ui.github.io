@@ -176,10 +176,10 @@
 </div>
 <div id="goal" class="hidden"></div>
 <div id="eventTimers" class="hidden">
-  <div class="eventTimer" id="kdTimer" title="Kid Danger &amp; Captain Man kommen alle 2 Minuten"><span class="tag">KD</span><span id="kdTime">2:00</span></div>
-  <div class="eventTimer" id="thTimer" title="The Thundermans kommen alle 3 Minuten"><span class="tag">TH</span><span id="thTime">3:00</span></div>
-  <div class="eventTimer" id="smTimer" title="Spider-Man kommt jede Minute"><span class="tag">SM</span><span id="smTime">1:00</span></div>
-  <div class="eventTimer" id="dbTimer" title="Dragon Ball kämpft alle 5 Minuten gegen Gojo &amp; Sukuna"><span class="tag">DB</span><span id="dbTime">5:00</span></div>
+  <div class="eventTimer" id="kdTimer" title="Kid Danger &amp; Captain Man kommen alle 2 Minuten"><span class="tag">KD</span><span id="kdTime">1:30</span></div>
+  <div class="eventTimer" id="thTimer" title="The Thundermans kommen alle 3 Minuten"><span class="tag">TH</span><span id="thTime">2:15</span></div>
+  <div class="eventTimer" id="smTimer" title="Spider-Man kommt jede Minute"><span class="tag">SM</span><span id="smTime">0:45</span></div>
+  <div class="eventTimer" id="dbTimer" title="Dragon Ball kämpft alle 5 Minuten gegen Gojo &amp; Sukuna"><span class="tag">DB</span><span id="dbTime">4:00</span></div>
 </div>
 <div id="goldDot" class="hidden" title=""></div>
 <button id="bonusBtn" class="btn gold hidden">🎁 CHF 100'000 Bonus abholen</button>
@@ -377,10 +377,28 @@ let egoParts = null;
 let camYaw = 0, camPitch = -0.04;         /* Spawn Blick -z zu den Regalen */
 const keys = {};
 const joyVec = {x:0, y:0};
-let running = false, playTime = 0, heroTimer = 120, heroActive = false;
-let thunderTimer = 180, thunderActive = false;
-let spiderTimer = 60, spiderActive = false;
-let dragonTimer = 300, dragonActive = false;
+let running = false, playTime = 0;
+/* Versetzte Startzeiten, damit sich die Superstars nicht gleichzeitig treffen:
+   Spider-Man 0:45, Kid Danger 1:30, Thundermans 2:15, Dragon Ball 4:00.
+   Die Intervalle bleiben 60 / 120 / 180 / 300 Sekunden. */
+let heroTimer = 90, heroActive = false;
+let thunderTimer = 135, thunderActive = false;
+let spiderTimer = 45, spiderActive = false;
+let dragonTimer = 240, dragonActive = false;
+const eventQueue = [];   /* fällige Events warten hier, bis kein anderes läuft */
+function anyHeroActive(){ return heroActive || thunderActive || spiderActive || dragonActive; }
+function queueHeroEvent(id){
+  const active = {kd:heroActive, th:thunderActive, sm:spiderActive, db:dragonActive}[id];
+  if (!active && !eventQueue.includes(id)) eventQueue.push(id);
+}
+function startNextHeroEvent(){
+  if (anyHeroActive() || !eventQueue.length) return;
+  const id = eventQueue.shift();
+  if (id === "kd"){ heroTimer = 120; spawnHeroes(); }
+  else if (id === "th"){ thunderTimer = 180; spawnThundermans(); }
+  else if (id === "sm"){ spiderTimer = 60; spawnSpiderMan(); }
+  else if (id === "db"){ dragonTimer = 300; spawnDragonBattle(); }
+}
 let spawnTimer = 3, doorOpen = 0;
 const customers = [];
 const pending = [];
@@ -1280,25 +1298,25 @@ function fmtCountdown(sec){
 }
 let kdShown = "", thShown = "", smShown = "", dbShown = "";
 function updateEventTimers(){
-  const kd = heroActive ? "jetzt" : fmtCountdown(heroTimer);
+  const kd = heroActive ? "jetzt" : (eventQueue.includes("kd") ? "wartet" : fmtCountdown(heroTimer));
   if (kd !== kdShown){
     kdShown = kd;
     document.getElementById("kdTime").textContent = kd;
     document.getElementById("kdTimer").classList.toggle("soon", heroActive || heroTimer <= 10);
   }
-  const th = thunderActive ? "jetzt" : fmtCountdown(thunderTimer);
+  const th = thunderActive ? "jetzt" : (eventQueue.includes("th") ? "wartet" : fmtCountdown(thunderTimer));
   if (th !== thShown){
     thShown = th;
     document.getElementById("thTime").textContent = th;
     document.getElementById("thTimer").classList.toggle("soon", thunderActive || thunderTimer <= 10);
   }
-  const sm = spiderActive ? "jetzt" : fmtCountdown(spiderTimer);
+  const sm = spiderActive ? "jetzt" : (eventQueue.includes("sm") ? "wartet" : fmtCountdown(spiderTimer));
   if (sm !== smShown){
     smShown = sm;
     document.getElementById("smTime").textContent = sm;
     document.getElementById("smTimer").classList.toggle("soon", spiderActive || spiderTimer <= 10);
   }
-  const db = dragonActive ? "jetzt" : fmtCountdown(dragonTimer);
+  const db = dragonActive ? "jetzt" : (eventQueue.includes("db") ? "wartet" : fmtCountdown(dragonTimer));
   if (db !== dbShown){
     dbShown = db;
     document.getElementById("dbTime").textContent = db;
@@ -1998,7 +2016,8 @@ function resetSave(){
   if (spider){ scene.remove(spider.a.parts.group); spider = null; }
   if (dragon){ dragon.fighters.forEach(f => scene.remove(f.parts.group)); if (dragon.fx) scene.remove(dragon.fx); dragon = null; }
   heroActive = false; thunderActive = false; spiderActive = false; dragonActive = false;
-  heroTimer = 120; thunderTimer = 180; spiderTimer = 60; dragonTimer = 300; spawnTimer = 3;
+  eventQueue.length = 0;
+  heroTimer = 90; thunderTimer = 135; spiderTimer = 45; dragonTimer = 240; spawnTimer = 3;
   buildShelves(); buildExpansionDecor(); buildBuildingAnnex(); refreshPackages();
   lampLights.forEach(l => l.intensity = 0.55);
   applyCharacter();
@@ -2346,14 +2365,17 @@ function loop(){
       spawnTimer = interval * (0.7 + Math.random()*0.6);
       if (customers.length < maxCustomers) spawnCustomer();
     }
-    heroTimer -= dt;
-    if (heroTimer <= 0){ heroTimer = 120; spawnHeroes(); }
-    thunderTimer -= dt;
-    if (thunderTimer <= 0){ thunderTimer = 180; spawnThundermans(); }
-    spiderTimer -= dt;
-    if (spiderTimer <= 0){ spiderTimer = 60; spawnSpiderMan(); }
-    dragonTimer -= dt;
-    if (dragonTimer <= 0){ dragonTimer = 300; spawnDragonBattle(); }
+    /* Helden-Events: fällige Events kommen in die Warteschlange und starten
+       erst, wenn kein anderes Helden-Event mehr läuft. */
+    if (!eventQueue.includes("kd")) heroTimer -= dt;
+    if (heroTimer <= 0){ heroTimer = 0; queueHeroEvent("kd"); }
+    if (!eventQueue.includes("th")) thunderTimer -= dt;
+    if (thunderTimer <= 0){ thunderTimer = 0; queueHeroEvent("th"); }
+    if (!eventQueue.includes("sm")) spiderTimer -= dt;
+    if (spiderTimer <= 0){ spiderTimer = 0; queueHeroEvent("sm"); }
+    if (!eventQueue.includes("db")) dragonTimer -= dt;
+    if (dragonTimer <= 0){ dragonTimer = 0; queueHeroEvent("db"); }
+    startNextHeroEvent();
     updateEventTimers();
   }
   updateDoor(dt);
