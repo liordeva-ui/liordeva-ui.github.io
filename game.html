@@ -40,6 +40,7 @@
   #kdTimer .tag { background:linear-gradient(135deg,#d90429,#1d4ed8); }
   #thTimer .tag { background:linear-gradient(135deg,#1d4ed8,#f97316); }
   #smTimer .tag { background:linear-gradient(135deg,#d90429,#111111); }
+  #dbTimer .tag { background:linear-gradient(135deg,#f97316,#7c3aed); }
   .eventTimer.soon { border-color:#c9a227; box-shadow:0 0 10px rgba(201,162,39,.6); }
 
   /* Buttons unten Mitte: dunkle Leiste */
@@ -135,19 +136,24 @@
     border:1px solid #c9a227; color:#f7f1e3; font-weight:800; padding:10px 16px; border-radius:999px;
     z-index:50; opacity:0; transition:.25s; pointer-events:none; text-align:center; max-width:92vw; font-size:.92rem; }
   #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-  #heroBanner, #thunderBanner, #spiderBanner { position:fixed; inset:0; z-index:70; display:flex; flex-direction:column;
+  #heroBanner, #thunderBanner, #spiderBanner, #dbBanner, #dbWinBanner { position:fixed; inset:0; z-index:70; display:flex; flex-direction:column;
     align-items:center; justify-content:center; text-align:center; padding:24px; pointer-events:none; }
   #heroBanner { background:radial-gradient(circle at 50% 45%, rgba(245,197,66,.35), rgba(10,6,60,.88) 72%); }
   #thunderBanner { background:radial-gradient(circle at 50% 45%, rgba(255,140,0,.38), rgba(4,20,80,.9) 72%); }
   #spiderBanner { background:radial-gradient(circle at 50% 45%, rgba(217,4,41,.42), rgba(5,5,10,.92) 72%); }
-  #heroBanner .big, #thunderBanner .big, #spiderBanner .big { font-size:clamp(1.9rem,8.5vw,4.2rem); font-weight:900;
+  #dbBanner { background:radial-gradient(circle at 50% 45%, rgba(249,115,22,.45), rgba(20,5,45,.92) 72%); }
+  #dbWinBanner { background:radial-gradient(circle at 50% 45%, rgba(245,197,66,.5), rgba(60,20,0,.9) 72%); }
+  #heroBanner .big, #thunderBanner .big, #spiderBanner .big, #dbBanner .big, #dbWinBanner .big { font-size:clamp(1.9rem,8.5vw,4.2rem); font-weight:900;
     letter-spacing:.02em; line-height:1.08; color:#fff; animation:heroZoom .55s ease-out; }
   #heroBanner .big { text-shadow:0 0 24px #f5c542, 0 4px 0 #b3001b, 0 8px 28px #000; }
   #thunderBanner .big { text-shadow:0 0 24px #ffb300, 0 4px 0 #e65100, 0 8px 28px #000; }
   #spiderBanner .big { text-shadow:0 0 24px #ff3355, 0 4px 0 #7f0015, 0 8px 28px #000; }
+  #dbBanner .big { text-shadow:0 0 24px #ff8f00, 0 4px 0 #6d28d9, 0 8px 28px #000; }
+  #dbWinBanner .big { text-shadow:0 0 26px #f5c542, 0 4px 0 #b45309, 0 8px 28px #000; }
   #heroBanner .stars { font-size:clamp(1.4rem,6vw,2.6rem); color:#f5c542; animation:heroZoom .55s ease-out; }
   #thunderBanner .stars { font-size:clamp(1.4rem,6vw,2.6rem); color:#ffb300; animation:heroZoom .55s ease-out; }
   #spiderBanner .stars { font-size:clamp(1.4rem,6vw,2.6rem); color:#ff3355; animation:heroZoom .55s ease-out; }
+  #dbBanner .stars, #dbWinBanner .stars { font-size:clamp(1.4rem,6vw,2.6rem); color:#ffb300; animation:heroZoom .55s ease-out; }
   @keyframes heroZoom { from{ transform:scale(.4) rotate(-4deg); opacity:0; } to{ transform:scale(1) rotate(0); opacity:1; } }
   #goldDot { position:fixed; right:14px; top:calc(env(safe-area-inset-top,0px) + 14px); width:14px; height:14px;
     border-radius:50%; background:radial-gradient(circle at 35% 35%, #ffe9b8, #c9a227); z-index:26; cursor:pointer;
@@ -173,6 +179,7 @@
   <div class="eventTimer" id="kdTimer" title="Kid Danger &amp; Captain Man kommen alle 2 Minuten"><span class="tag">KD</span><span id="kdTime">2:00</span></div>
   <div class="eventTimer" id="thTimer" title="The Thundermans kommen alle 3 Minuten"><span class="tag">TH</span><span id="thTime">3:00</span></div>
   <div class="eventTimer" id="smTimer" title="Spider-Man kommt jede Minute"><span class="tag">SM</span><span id="smTime">1:00</span></div>
+  <div class="eventTimer" id="dbTimer" title="Dragon Ball kämpft alle 5 Minuten gegen Gojo &amp; Sukuna"><span class="tag">DB</span><span id="dbTime">5:00</span></div>
 </div>
 <div id="goldDot" class="hidden" title=""></div>
 <button id="bonusBtn" class="btn gold hidden">🎁 CHF 100'000 Bonus abholen</button>
@@ -209,6 +216,17 @@
   <div class="stars">🕷️ 🕸️ 🕷️</div>
   <div class="big">SPIDER-MAN<br>IS HERE!</div>
   <div class="stars">🕷️ 🕸️ 🕷️</div>
+</div>
+
+<div id="dbBanner" class="hidden">
+  <div class="stars">🐉 ⚡ 🐉</div>
+  <div class="big">DRAGON BALL<br>VS.<br>GOJO &amp; SUKUNA!</div>
+  <div class="stars">🐉 ⚡ 🐉</div>
+</div>
+<div id="dbWinBanner" class="hidden">
+  <div class="stars">🏆 🐉 🏆</div>
+  <div class="big">DRAGON BALL<br>GEWINNT!</div>
+  <div class="stars">🏆 🐉 🏆</div>
 </div>
 
 <div id="welcome">
@@ -343,6 +361,7 @@ const joyVec = {x:0, y:0};
 let running = false, playTime = 0, heroTimer = 120, heroActive = false;
 let thunderTimer = 180, thunderActive = false;
 let spiderTimer = 60, spiderActive = false;
+let dragonTimer = 300, dragonActive = false;
 let spawnTimer = 3, doorOpen = 0;
 const customers = [];
 const pending = [];
@@ -1052,6 +1071,16 @@ function makePerson(o){
     capTop.position.y = 0.035; capTop.castShadow = true; head.add(capTop);
     if (style === "taper"){
       const fringe = box(0.27,0.1,0.09,o.hair,0,0.13,0.12,head); fringe.rotation.x = 0.4;
+    } else if (style === "spiky"){
+      for (let i=0;i<9;i++){
+        const a = (i/8 - 0.5) * 2.2;
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.055,0.34,8), mat(o.hair,0.85));
+        spike.position.set(Math.sin(a)*0.13, 0.24, Math.cos(a)*0.05 - 0.03);
+        spike.rotation.z = -a*0.75; spike.rotation.x = -0.25 + Math.abs(a)*0.2;
+        spike.castShadow = true; head.add(spike);
+      }
+      const spikeTop = new THREE.Mesh(new THREE.ConeGeometry(0.07,0.42,8), mat(o.hair,0.85));
+      spikeTop.position.set(0,0.3,-0.02); spikeTop.rotation.x = -0.3; head.add(spikeTop);
     } else if (style === "bun"){
       sph(0.09,o.hair,0,0.2,-0.09,head);
     } else if (style === "long"){
@@ -1099,6 +1128,7 @@ function makePerson(o){
   }
   g.add(head);
   if (o.name) g.add(nameSprite(o.name));
+  if (o.scale) g.scale.setScalar(o.scale);
   return {group:g, legL, legR, armL, armR, head, walkPhase:Math.random()*6};
 }
 function animatePerson(parts, moving, dt, waving){
@@ -1164,7 +1194,7 @@ function fmtCountdown(sec){
   const s = Math.max(0, Math.ceil(sec));
   return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
 }
-let kdShown = "", thShown = "", smShown = "";
+let kdShown = "", thShown = "", smShown = "", dbShown = "";
 function updateEventTimers(){
   const kd = heroActive ? "jetzt" : fmtCountdown(heroTimer);
   if (kd !== kdShown){
@@ -1183,6 +1213,12 @@ function updateEventTimers(){
     smShown = sm;
     document.getElementById("smTime").textContent = sm;
     document.getElementById("smTimer").classList.toggle("soon", spiderActive || spiderTimer <= 10);
+  }
+  const db = dragonActive ? "jetzt" : fmtCountdown(dragonTimer);
+  if (db !== dbShown){
+    dbShown = db;
+    document.getElementById("dbTime").textContent = db;
+    document.getElementById("dbTimer").classList.toggle("soon", dragonActive || dragonTimer <= 10);
   }
 }
 function updateHud(){
@@ -1521,6 +1557,172 @@ function updateSpiderMan(dt){
   }
 }
 
+/* ---------- Dragon Ball vs. Gojo & Sukuna: alle 5 Min, Kampf, ganzer Store ---------- */
+let dragon = null;
+function spawnDragonBattle(){
+  if (dragonActive) return;
+  dragonActive = true;
+  const banner = document.getElementById("dbBanner");
+  banner.classList.remove("hidden");
+  setTimeout(() => banner.classList.add("hidden"), 2800);
+  const dbDefs = [
+    {name:"Goku",   skin:0xf2c79b, hair:0xd7dde6, hairStyle:"spiky", top:0x2b4acb, chest:0xf97316, sleeve:0xf2c79b, forearm:0xf2c79b, pants:0xf97316, shoes:0x1d4ed8},
+    {name:"Vegeta", skin:0xe8b088, hair:0x7c3aed, hairStyle:"spiky", top:0x1e3a8a, chest:0x111827, sleeve:0xe8b088, forearm:0xe8e8e8, gloves:0xe8e8e8, pants:0x1e3a8a, shoes:0xf7f1e3},
+    {name:"Gohan",  skin:0xf6cfae, hair:0xd7dde6, hairStyle:"spiky", top:0x4c1d95, chest:0x4c1d95, sleeve:0xf6cfae, forearm:0xf6cfae, pants:0x4c1d95, shoes:0x7f1d2d},
+    {name:"Broly",  skin:0xd9a066, hair:0x84cc16, hairStyle:"spiky", top:0x334155, chest:0x1f2937, sleeve:0xd9a066, forearm:0xd9a066, pants:0x365314, shoes:0x22222c, scale:1.18},
+    {name:"Piccolo",skin:0xf59e0b, hair:0xf59e0b, hairStyle:"bald",  top:0x7c2d12, chest:0xf59e0b, sleeve:0xf59e0b, forearm:0xf59e0b, pants:0x4c1d95, shoes:0x7f1d2d, scale:1.1}
+  ];
+  const foeDefs = [
+    {name:"Gojo",   skin:0xffdbb4, hair:0xf8fafc, hairStyle:"spiky", top:0x111111, chest:0x111111, sleeve:0x111111, forearm:0xffdbb4, pants:0xf1f5f9, shoes:0x111111, scale:1.08},
+    {name:"Sukuna", skin:0xf2c79b, hair:0x1c130b, hairStyle:"spiky", top:0xf8fafc, chest:0xf1f5f9, sleeve:0xf8fafc, forearm:0xf2c79b, armStripe:0xb3001b, pants:0xf1f5f9, shoes:0x111111, scale:1.08},
+    {name:"Gojo Jr.",   skin:0xffdbb4, hair:0xf8fafc, hairStyle:"spiky", top:0x111111, chest:0x111111, sleeve:0x111111, forearm:0xffdbb4, pants:0xe2e8f0, shoes:0x111111, scale:0.82},
+    {name:"Sukuna Jr.", skin:0xf6cfae, hair:0x1c130b, hairStyle:"spiky", top:0xf8fafc, chest:0xf1f5f9, sleeve:0xf8fafc, forearm:0xf6cfae, armStripe:0xb3001b, pants:0xf1f5f9, shoes:0x111111, scale:0.82}
+  ];
+  const fighters = [];
+  dbDefs.forEach((d,i) => {
+    const parts = makePerson(d);
+    parts.group.position.set(-6.2 + (i%2)*0.9, 0, 10.5 + Math.floor(i/2)*0.7);
+    scene.add(parts.group);
+    const slot = [-2.6, -1.6 + i*0.95];
+    fighters.push({parts, team:"db", slot, home:slot.slice(),
+      path:enterPath(slot[0], slot[1]), pathIdx:0, speed:3.6, phase:Math.random()*6});
+  });
+  foeDefs.forEach((d,i) => {
+    const parts = makePerson(d);
+    parts.group.position.set(-3.4 + (i%2)*0.9, 0, 11.2 + Math.floor(i/2)*0.7);
+    scene.add(parts.group);
+    const slot = [1.4, -1.1 + i*0.95];
+    fighters.push({parts, team:"foe", slot, home:slot.slice(),
+      path:enterPath(slot[0], slot[1]), pathIdx:0, speed:3.6, phase:Math.random()*6});
+  });
+  /* Energie-Effekte zwischen den Teams */
+  const fx = new THREE.Group();
+  const fxColors = [0xf5c542,0xff8f00,0x38bdf8,0xa78bfa,0xffffff];
+  for (let i=0;i<14;i++){
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.09 + Math.random()*0.1, 10, 8),
+      new THREE.MeshBasicMaterial({color:fxColors[i%fxColors.length], transparent:true, opacity:0.9}));
+    m.position.set(-0.6 + (Math.random()-0.5)*2.6, 0.6 + Math.random()*1.6, 0.3 + (Math.random()-0.5)*3.4);
+    fx.add(m);
+  }
+  for (let i=0;i<5;i++){
+    const bolt = new THREE.Mesh(new THREE.BoxGeometry(2.6,0.035,0.035),
+      new THREE.MeshBasicMaterial({color:0xfff7ae, transparent:true, opacity:0.95}));
+    bolt.position.set(-0.6, 0.8 + i*0.32, -1.2 + i*0.75);
+    bolt.rotation.z = (Math.random()-0.5)*0.7;
+    fx.add(bolt);
+  }
+  fx.visible = false;
+  scene.add(fx);
+  dragon = {state:"enter", waitTime:0, fightTime:0, fighters, fx};
+}
+function updateDragonBattle(dt){
+  if (!dragon) return;
+  const h = dragon;
+  if (h.state === "enter"){
+    let done = true;
+    h.fighters.forEach(f => { if (!followPath(f,dt)) done = false; });
+    if (done){
+      h.fighters.forEach(f => { f.parts.group.rotation.y = f.team === "db" ? Math.PI/2 : -Math.PI/2; });
+      h.state = "fight"; h.fightTime = 0; h.fx.visible = true;
+      toast("🐉⚡ Dragon Ball kämpft gegen Gojo & Sukuna!");
+    }
+  } else if (h.state === "fight"){
+    h.fightTime += dt;
+    const t = h.fightTime;
+    h.fighters.forEach((f,i) => {
+      const dir = f.team === "db" ? 1 : -1;
+      const lunge = Math.max(0, Math.sin(t*3.2 + f.phase)) * 0.85;
+      f.parts.group.position.x = f.home[0] + dir*lunge;
+      f.parts.group.position.z = f.home[1] + Math.sin(t*2.1 + f.phase)*0.18;
+      f.parts.group.position.y = Math.abs(Math.sin(t*4.4 + f.phase)) * 0.34;
+      f.parts.group.rotation.y = (f.team === "db" ? Math.PI/2 : -Math.PI/2) + Math.sin(t*5 + f.phase)*0.22;
+      animatePerson(f.parts, true, dt);
+      f.parts.armR.rotation.x = -2.4 + Math.sin(t*7 + f.phase)*0.8;
+      f.parts.armL.rotation.x = -1.6 + Math.cos(t*6.3 + f.phase)*0.8;
+    });
+    h.fx.children.forEach((m,i) => {
+      const s = 1 + Math.sin(t*9 + i*1.7)*0.55;
+      m.scale.setScalar(Math.max(0.25,s));
+      m.position.y += Math.sin(t*7 + i)*0.004;
+      if (m.material) m.material.opacity = 0.65 + Math.abs(Math.sin(t*8 + i))*0.35;
+    });
+    if (t >= 4.5){
+      h.fx.visible = false;
+      h.state = "win"; h.waitTime = 2.6;
+      const win = document.getElementById("dbWinBanner");
+      win.classList.remove("hidden");
+      setTimeout(() => win.classList.add("hidden"), 2800);
+      h.fighters.forEach(f => {
+        f.parts.group.position.y = 0;
+        if (f.team === "foe"){
+          f.path = leavePath(f.parts.group.position.x, f.parts.group.position.z);
+          f.pathIdx = 0; f.speed = 4.4;
+        }
+      });
+    }
+  } else if (h.state === "win"){
+    let foesGone = true;
+    h.fighters.forEach(f => {
+      if (f.team === "foe"){ if (!followPath(f,dt)) foesGone = false; }
+      else animatePerson(f.parts, false, dt, true);
+    });
+    h.waitTime -= dt;
+    if (h.waitTime <= 0 && foesGone){
+      h.fighters.filter(f => f.team === "foe").forEach(f => scene.remove(f.parts.group));
+      h.fighters = h.fighters.filter(f => f.team === "db");
+      h.fighters.forEach((f,i) => {
+        const tx = S.shelves.length ? shelfPos(Math.min(i, S.shelves.length-1)).x : 0;
+        f.path = [[f.parts.group.position.x,2.4],[tx,2.4],[tx,-4.15]]; f.pathIdx = 0; f.speed = 3.4;
+      });
+      h.state = "toShelves";
+    }
+  } else if (h.state === "toShelves"){
+    let done = true;
+    h.fighters.forEach(f => { if (!followPath(f,dt)) done = false; });
+    if (done){
+      h.fighters.forEach(f => { f.parts.group.rotation.y = Math.PI; });
+      h.state = "buy"; h.waitTime = 1.8;
+    }
+  } else if (h.state === "buy"){
+    h.fighters.forEach(f => animatePerson(f.parts, false, dt));
+    h.waitTime -= dt;
+    if (h.waitTime <= 0){
+      let money = 0, count = 0;
+      S.shelves.forEach(shelf => {
+        if (shelf.qty > 0 && shelf.product){
+          count += shelf.qty; money += shelf.qty * prod(shelf.product).sell;
+          shelf.qty = 0; shelf.product = null;
+        }
+      });
+      if (count > 0){
+        S.money += money; S.sales += 1; addXp(1000*count);
+        toast("🐉 Dragon Ball hat den GANZEN Store leer gekauft! " + count + " Parfüms · +" +
+              fmt(money) + " · +" + (1000*count).toLocaleString("de-CH") + " XP");
+      } else toast("🐉 Dragon Ball hat gewonnen – aber der Store war leer!");
+      refreshBottles(); save(); updateHud();
+      h.state = "wave"; h.waitTime = 2.2;
+      h.fighters.forEach(f => { f.parts.group.rotation.y = 0; });
+    }
+  } else if (h.state === "wave"){
+    h.fighters.forEach(f => animatePerson(f.parts, false, dt, true));
+    h.waitTime -= dt;
+    if (h.waitTime <= 0){
+      h.state = "leave";
+      h.fighters.forEach(f => {
+        f.path = leavePath(f.parts.group.position.x, -4.15); f.pathIdx = 0;
+      });
+    }
+  } else if (h.state === "leave"){
+    let done = true;
+    h.fighters.forEach(f => { if (!followPath(f,dt)) done = false; });
+    if (done){
+      h.fighters.forEach(f => scene.remove(f.parts.group));
+      if (h.fx) scene.remove(h.fx);
+      dragon = null; dragonActive = false;
+    }
+  }
+}
+
 /* ================= Panels ================= */
 let openPanel = null;
 function closePanel(){
@@ -1596,6 +1798,7 @@ function renderPanel(){
       🦸 <b>Spezial-Event:</b> Alle 2 Minuten kommen Kid Danger und Captain Man und kaufen ein ganzes Regal leer!<br>
       ⚡ <b>Spezial-Event:</b> Alle 3 Minuten kommen The Thundermans und kaufen zwei Regale leer!<br>
       🕷️ <b>Spezial-Event:</b> Jede Minute kommt Spider-Man und kauft ein ganzes Regal leer!<br>
+      🐉 <b>Gross-Event:</b> Alle 5 Minuten kämpft Dragon Ball gegen Gojo &amp; Sukuna – Dragon Ball gewinnt immer und kauft dann den ganzen Store leer!<br>
       💾 Dein Spielstand wird automatisch auf diesem Gerät gespeichert.</p>
       <button class="btn" style="width:100%" onclick="resetSave()">🗑️ Spielstand löschen und neu starten</button>`;
   } else if (openPanel === "admin"){
@@ -1679,8 +1882,9 @@ function resetSave(){
   if (heroes){ scene.remove(heroes.a.parts.group, heroes.b.parts.group); heroes = null; }
   if (thunder){ scene.remove(thunder.a.parts.group, thunder.b.parts.group); thunder = null; }
   if (spider){ scene.remove(spider.a.parts.group); spider = null; }
-  heroActive = false; thunderActive = false; spiderActive = false;
-  heroTimer = 120; thunderTimer = 180; spiderTimer = 60; spawnTimer = 3;
+  if (dragon){ dragon.fighters.forEach(f => scene.remove(f.parts.group)); if (dragon.fx) scene.remove(dragon.fx); dragon = null; }
+  heroActive = false; thunderActive = false; spiderActive = false; dragonActive = false;
+  heroTimer = 120; thunderTimer = 180; spiderTimer = 60; dragonTimer = 300; spawnTimer = 3;
   buildShelves(); buildExpansionDecor();
   lampLights.forEach(l => l.intensity = 0.55);
   applyCharacter();
@@ -1929,6 +2133,7 @@ function loop(){
     updateHeroes(dt);
     updateThundermans(dt);
     updateSpiderMan(dt);
+    updateDragonBattle(dt);
     for (let i = pending.length-1; i >= 0; i--){
       if (playTime >= pending[i].at){
         const d = pending.splice(i,1)[0];
@@ -1951,6 +2156,8 @@ function loop(){
     if (thunderTimer <= 0){ thunderTimer = 180; spawnThundermans(); }
     spiderTimer -= dt;
     if (spiderTimer <= 0){ spiderTimer = 60; spawnSpiderMan(); }
+    dragonTimer -= dt;
+    if (dragonTimer <= 0){ dragonTimer = 300; spawnDragonBattle(); }
     updateEventTimers();
   }
   updateDoor(dt);
