@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>LSD Game – Parfüm Shop Simulator</title>
-<meta name="description" content="LSD Game direkt online spielen: Baue dein Parfüm-Imperium auf, bediene Kunden, sammle XP und steige bis Level 10 auf.">
+<meta name="description" content="LSD Game direkt online spielen: Baue dein Parfüm-Imperium auf, bediene Kunden, sammle XP und steige bis Level 20 auf.">
 <meta name="theme-color" content="#14100c">
 <style>
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -183,6 +183,7 @@
 </div>
 <div id="goldDot" class="hidden" title=""></div>
 <button id="bonusBtn" class="btn gold hidden">🎁 CHF 100'000 Bonus abholen</button>
+<button id="bonus20Btn" class="btn gold hidden" style="position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 196px);z-index:28">🏆 CHF 250'000 Level-20-Bonus</button>
 <button id="cashBtn" class="btn gold hidden" disabled>💵 Kassieren</button>
 
 <div id="joy" class="hidden">
@@ -195,6 +196,7 @@
   <button data-panel="order">Bestellen</button>
   <button data-panel="storage">Lager</button>
   <button data-panel="expand">Ausbau</button>
+  <button data-panel="packages">📦 Pakete</button>
   <button data-panel="character">Charakter</button>
   <button data-panel="help">Hilfe</button>
 </nav>
@@ -234,7 +236,7 @@
     <div class="welcomeWord">🎆 Frohes neues Jahr 2027! 🎆</div><div class="welcomeWord">Herzlich willkommen</div>
     <h1>LSD Game</h1>
     <p>Baue dein Parfüm-Imperium auf: Bestelle Parfüms am Computer, fülle die Regale,
-       bediene Kunden und steige bis Level 10 auf. Pro Verkauf gibt es 1'000 XP!</p>
+       bediene Kunden und steige bis Level 20 auf. Pro Verkauf gibt es 1'000 XP!</p>
     <button id="startBtn" class="btn gold">▶ Spiel starten</button><br>
     <a class="backLink" href="index.html">← Zurück zu Lioris Games</a>
   </div>
@@ -275,17 +277,32 @@ const PRODUCTS = [
   {id:"baccarat",name:"Baccarat Rouge 540",           brand:"Maison Francis Kurkdjian",level:9,  buy:21000, sell:38000,  color:0xc1122f, cap:0xc9a227, shape:"rect"},
   {id:"signature",name:"LSD Game Signature No. 1",    brand:"Eigene Marke",            level:9,  buy:26000, sell:47000,  color:0x7c3aed, cap:0xc9a227, shape:"flask", ownBrand:true},
   {id:"imperial",name:"Imperial Gold",                brand:"Creed",                   level:10, buy:42000, sell:76000,  color:0xf5c542, cap:0x8a6a1c, shape:"tall"},
-  {id:"diamond", name:"Diamond Legend No. 10",        brand:"Exklusiv",                level:10, buy:58000, sell:100000, color:0xa8e6ff, cap:0xe8f6ff, shape:"round"}
+  {id:"diamond", name:"Diamond Legend No. 10",        brand:"Exklusiv",                level:10, buy:58000, sell:100000, color:0xa8e6ff, cap:0xe8f6ff, shape:"round"},
+  {id:"royal11", name:"Royal Oud No. 11",             brand:"Exklusiv",                level:11, buy:72000, sell:128000, color:0x5b21b6, cap:0xc9a227, shape:"tall"},
+  {id:"noir12",  name:"Noir Absolu No. 12",           brand:"Exklusiv",                level:12, buy:88000, sell:155000, color:0x111827, cap:0xd4af37, shape:"rect"},
+  {id:"azure13", name:"Azure Sapphire No. 13",        brand:"Exklusiv",                level:13, buy:105000,sell:185000, color:0x2563eb, cap:0xe8f6ff, shape:"flask"},
+  {id:"ruby14",  name:"Ruby Empire No. 14",           brand:"Exklusiv",                level:14, buy:124000,sell:218000, color:0xbe123c, cap:0xc9a227, shape:"round"},
+  {id:"emerald15",name:"Emerald Crown No. 15",        brand:"Exklusiv",                level:15, buy:145000,sell:255000, color:0x059669, cap:0xd4af37, shape:"tall"},
+  {id:"violet16",name:"Violet Majesty No. 16",        brand:"Exklusiv",                level:16, buy:168000,sell:295000, color:0x7c3aed, cap:0xf5c542, shape:"flask"},
+  {id:"solar17", name:"Solar Gold No. 17",            brand:"Exklusiv",                level:17, buy:192000,sell:338000, color:0xf59e0b, cap:0x8a6a1c, shape:"rect"},
+  {id:"lunar18", name:"Lunar Platinum No. 18",        brand:"Exklusiv",                level:18, buy:218000,sell:385000, color:0xcbd5e1, cap:0x334155, shape:"round"},
+  {id:"cosmic19",name:"Cosmic Diamond No. 19",        brand:"Exklusiv",                level:19, buy:248000,sell:438000, color:0x312e81, cap:0xa8e6ff, shape:"tall"},
+  {id:"legend20",name:"Legend Supreme No. 20",        brand:"Exklusiv",                level:20, buy:285000,sell:500000, color:0xffd700, cap:0x17102b, shape:"flask"}
 ];
-const LEVEL_XP = [0,5000,15000,30000,50000,80000,120000,170000,230000,300000];
+const LEVEL_XP = [0,5000,15000,30000,50000,80000,120000,170000,230000,300000,390000,500000,630000,780000,950000,1150000,1380000,1650000,1950000,2300000];
 const EXPANSIONS = [
   {id:"shelf",    name:"Neues Regal",        desc:"+1 Verkaufsregal an der Rückwand (max. 5)", price:1500,  repeat:true},
   {id:"warehouse",name:"Grösseres Lager",    desc:"+40 Lagerplätze",                      price:2000,  repeat:true},
   {id:"light",    name:"Luxus-Licht & Poster",desc:"Schöneres Licht, Wandposter, Kunden kommen öfter", price:3500},
   {id:"employee", name:"Mitarbeiter",        desc:"Kassiert automatisch für dich",        price:8000},
   {id:"brand",    name:"Eigene Marke",       desc:"Schaltet „LSD Game Signature No. 1“ frei (ab Level 9)", price:15000},
-  {id:"shop2",    name:"Zweiter Shop",       desc:"Zweiter Ausstelltisch + doppelt so viele Kunden", price:40000}
+  {id:"shop2",    name:"Zweiter Shop",       desc:"Zweiter Ausstelltisch + doppelt so viele Kunden", price:40000},
+  {id:"building", name:"🏢 Gebäude vergrössern", desc:"Shop sichtbar grösser: Stufe 1 ab Level 5, Stufe 2 ab Level 10, Stufe 3 ab Level 15. +2 Regale pro Stufe", price:25000, repeat:true}
 ];
+const BUILDING_COSTS = [25000,75000,200000];
+const BUILDING_LEVELS = [5,10,15];
+function buildingStage(){ return Math.max(0, Math.min(3, S.buildingLevel || 0)); }
+function maxShelves(){ return 5 + buildingStage()*2; }
 const SAVE_KEY = "lsd-game-direct-v1";
 const ADMIN_KEY = "lsd-game-direct-admin-v1";
 const SHELF_CAP = 12;
@@ -323,7 +340,7 @@ function characterOption(kind){
 }
 function defaultState(){
   return { money:5000, xp:0, sales:0, rep:0, warehouse:{}, shelves:[{product:null,qty:0},{product:null,qty:0}],
-    warehouseCap:30, expansions:{}, bonusClaimed:false, started:false, character:defaultCharacter(),
+    warehouseCap:30, expansions:{}, bonusClaimed:false, bonus20Claimed:false, buildingLevel:0, packages:[], started:false, character:defaultCharacter(),
     playerName:"", nameChosen:false };
 }
 let S = defaultState();
@@ -336,8 +353,10 @@ if (typeof S.playerName !== "string") S.playerName = "";
 if (S.nameChosen === undefined) S.nameChosen = !!S.started; /* alte Spielstände nicht unterbrechen */
 function displayName(){ return (S.playerName || "").trim() || "Spieler"; }
 function escHtml(t){ return String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-/* Alte Spielstände mit >5 Regalen: Überschuss ins Lager, nichts geht verloren */
-while (S.shelves.length > MAX_SHELVES){
+if (!Array.isArray(S.packages)) S.packages = [];
+S.buildingLevel = Math.max(0, Math.min(3, S.buildingLevel || 0));
+/* Alte Spielstände mit zu vielen Regalen: Überschuss ins Lager, nichts geht verloren */
+while (S.shelves.length > maxShelves()){
   const extra = S.shelves.pop();
   if (extra && extra.product && extra.qty > 0)
     S.warehouse[extra.product] = (S.warehouse[extra.product] || 0) + extra.qty;
@@ -540,7 +559,7 @@ function makePlant(x, z, h){
 }
 
 /* Regal-Positionen Rückwand: Start x=-3,0; Ausbau -6, 3, 6 */
-const SHELF_X = [-3, 0, -6, 3, 6];
+const SHELF_X = [-3, 0, -6, 3, 6, 9.2, 12.2, 15.2, 18.2, 21.2, 24.2];
 function shelfPos(i){ return {x:SHELF_X[i], z:-5.62}; }
 
 function buildEgoArms(){
@@ -888,6 +907,70 @@ function buildPicture(){
   adminDot.name = "adminDot";
 }
 
+
+let annexGroup = null, packageGroup = null;
+function buildBuildingAnnex(){
+  if (!scene) return;
+  if (annexGroup) scene.remove(annexGroup);
+  annexGroup = new THREE.Group(); scene.add(annexGroup);
+  const st = buildingStage(); if (!st) return;
+  const w = st*3.1, x0 = 8, xc = x0 + w/2;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(w,12), new THREE.MeshStandardMaterial({color:0x96683f,roughness:.55}));
+  floor.rotation.x = -Math.PI/2; floor.position.set(xc,0.005,0); floor.receiveShadow = true; annexGroup.add(floor);
+  box(w,4.2,0.3,0xf0e6d2,xc,2.1,-6,annexGroup);
+  box(w,0.25,12,0xf6efe0,xc,4.32,0,annexGroup);
+  box(0.3,4.2,12,0xe2d3b8,x0+w,2.1,0,annexGroup);
+  box(w,1.1,0.3,0xf0e6d2,xc,3.65,6,annexGroup);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(5,w-0.4),0.62),
+    new THREE.MeshBasicMaterial({map:plaqueTex("GROSSER SHOP · Stufe " + st, "#241a10", "#e8c87a")}));
+  sign.position.set(xc,3.35,-5.82); annexGroup.add(sign);
+  for (let i=0;i<st;i++){
+    const lamp = sph(0.13,0xffe9b8,x0+1.55+i*3.1,3.55,0,annexGroup);
+    lamp.material = new THREE.MeshBasicMaterial({color:0xffe9b8});
+    cyl(0.02,0.02,0.7,0x222222,x0+1.55+i*3.1,3.95,0,annexGroup,6);
+  }
+}
+function refreshPackages(){
+  if (!scene) return;
+  if (packageGroup) scene.remove(packageGroup);
+  packageGroup = new THREE.Group(); scene.add(packageGroup);
+  const n = Math.min(24, (S.packages||[]).length);
+  for (let i=0;i<n;i++){
+    const col=i%4,row=Math.floor(i/4)%3,lvl=Math.floor(i/12);
+    const x=5.9+col*0.52, z=2.55+row*0.52, y=0.24+lvl*0.48;
+    box(0.46,0.46,0.46,0xb07a45,x,y,z,packageGroup);
+    box(0.47,0.07,0.14,0xe8dcc4,x,y+0.2,z,packageGroup);
+    box(0.2,0.14,0.02,0xffffff,x,y,z+0.24,packageGroup);
+  }
+  if (n){
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.7,0.34),
+      new THREE.MeshBasicMaterial({map:plaqueTex("PAKETE: " + S.packages.length, "#241a10", "#e8c87a")}));
+    sign.position.set(6.65,1.55,2.28); sign.rotation.y = Math.PI; packageGroup.add(sign);
+  }
+}
+function packPackages(n){
+  let packed = 0;
+  const ids = Object.keys(S.warehouse).filter(id => S.warehouse[id] > 0)
+    .sort((a,b) => prod(a).sell - prod(b).sell);
+  for (const id of ids){
+    while (S.warehouse[id] > 0 && packed < n){
+      S.warehouse[id]--; if (!S.warehouse[id]) delete S.warehouse[id];
+      S.packages.push(Math.round(prod(id).sell * 1.2)); packed++;
+    }
+    if (packed >= n) break;
+  }
+  if (!packed){ toast("📦 Kein Parfüm im Lager zum Verpacken."); return; }
+  refreshPackages(); save(); updateHud(); renderPanel();
+  toast("📦 " + packed + " Paket" + (packed>1?"e":"") + " verpackt!");
+}
+function shipPackages(){
+  if (!S.packages.length) return;
+  const n = S.packages.length, total = S.packages.reduce((a,b)=>a+b,0);
+  S.packages = []; S.money += total; S.sales += n;
+  refreshPackages(); addXp(n*1000);
+  toast("🚚 " + n + " Pakete versendet: +" + fmt(total) + " und +" + (n*1000).toLocaleString("de-CH") + " XP!");
+  save(); updateHud(); renderPanel();
+}
 function buildExpansionDecor(){
   if (!decorGroup) return;
   while (decorGroup.children.length) decorGroup.remove(decorGroup.children[0]);
@@ -1188,6 +1271,7 @@ function addXp(amount){
   if (after > before){
     toast("⭐ Level " + after + " erreicht! Neue Parfüms freigeschaltet!");
     if (after >= 10 && !S.bonusClaimed) document.getElementById("bonusBtn").classList.remove("hidden");
+    if (after >= 20 && !S.bonus20Claimed) document.getElementById("bonus20Btn").classList.remove("hidden");
   }
 }
 function fmtCountdown(sec){
@@ -1237,17 +1321,19 @@ function updateHud(){
     goal.textContent = "🎯 Ziel: Bestelle Parfüms am Computer (Bestellen), dann Regale füllen (Lager).";
   else if (shelfTotal() === 0)
     goal.textContent = "🎯 Ziel: Fülle die Regale im Lager, damit Kunden kaufen können.";
-  else if (lvl < 10)
+  else if (lvl < 20)
     goal.textContent = "🎯 Noch " + (next - S.xp).toLocaleString("de-CH") + " XP bis Level " + (lvl+1) + " · Regalbestand: " + shelfTotal();
   else
-    goal.textContent = "🏆 Level 10! Du hast das grösste Parfüm-Imperium. Regalbestand: " + shelfTotal();
+    goal.textContent = "🏆 Level 20! Du hast das grösste Parfüm-Imperium. Regalbestand: " + shelfTotal();
   if (lvl >= 10 && !S.bonusClaimed) document.getElementById("bonusBtn").classList.remove("hidden");
   else document.getElementById("bonusBtn").classList.add("hidden");
+  if (lvl >= 20 && !S.bonus20Claimed) document.getElementById("bonus20Btn").classList.remove("hidden");
+  else document.getElementById("bonus20Btn").classList.add("hidden");
   const waiting = customers.find(c => c.state === "wait");
   const cash = document.getElementById("cashBtn");
   if (waiting && !S.expansions.employee){
     cash.disabled = false;
-    cash.textContent = "💵 Kunde helfen · " + fmt(waiting.total);
+    cash.textContent = "💵 Kassieren · " + fmt(waiting.total);
   } else {
     cash.disabled = true;
     cash.textContent = S.expansions.employee ? "🧑‍💼 Mitarbeiter kassiert" : "💵 Kassieren";
@@ -1774,17 +1860,36 @@ function renderPanel(){
       S.shelves.map((s,i) => "Regal " + (i+1) + ": " + (s.product ? prod(s.product).name + " " + s.qty + "/" + SHELF_CAP : "leer")).join(" · ") + `</p>`;
   } else if (openPanel === "expand"){
     html = `<div class="closeRow"><h2>🏪 Ausbau</h2><button class="btn small" onclick="closePanel()">✕</button></div>
-      <p class="sub">Geld: <b>${fmt(S.money)}</b> · Regale: ${S.shelves.length}/${MAX_SHELVES} · Lagerkapazität: ${S.warehouseCap}</p>`;
+      <p class="sub">Geld: <b>${fmt(S.money)}</b> · Regale: ${S.shelves.length}/${maxShelves()} · Gebäude-Stufe: ${buildingStage()}/3 · Lagerkapazität: ${S.warehouseCap}</p>`;
     EXPANSIONS.forEach(x => {
       const owned = !!S.expansions[x.id];
-      const maxed = (x.id === "shelf" && S.shelves.length >= MAX_SHELVES);
+      let price = x.price, maxed = (x.id === "shelf" && S.shelves.length >= maxShelves()), lock = "";
+      if (x.id === "building"){
+        const st = buildingStage();
+        maxed = st >= 3; price = BUILDING_COSTS[Math.min(2,st)];
+        if (!maxed && lvl < BUILDING_LEVELS[st]) lock = "🔒 Level " + BUILDING_LEVELS[st];
+      }
       html += `<div class="row"><div class="grow"><div class="name">${x.name}</div>
         <div class="meta">${x.desc}</div></div>
         ${owned && !x.repeat ? `<b>✅ Gekauft</b>`
           : maxed ? `<b>Maximum</b>`
-          : `<button class="btn small gold" ${S.money < x.price ? "disabled" : ""} onclick="buyExpansion('${x.id}')">${fmt(x.price)}</button>`}
+          : lock ? `<span class="meta">${lock}</span>`
+          : `<button class="btn small gold" ${S.money < price ? "disabled" : ""} onclick="buyExpansion('${x.id}')">${fmt(price)}</button>`}
       </div>`;
     });
+  } else if (openPanel === "packages"){
+    const inWarehouse = Object.values(S.warehouse).reduce((a,b)=>a+b,0);
+    const packValue = S.packages.reduce((a,b)=>a+b,0);
+    html = `<div class="closeRow"><h2>📦 Pakete verpacken</h2><button class="btn small" onclick="closePanel()">✕</button></div>
+      <p class="sub">Verpacke Parfüms aus dem Lager als Versandpakete (+20% Online-Preis) und versende sie für Geld + 1'000 XP pro Paket.</p>
+      <div class="row"><div class="grow"><div class="name">Im Lager</div><div class="meta">Parfüms zum Verpacken</div></div><b>${inWarehouse}×</b></div>
+      <div class="row"><div class="grow"><div class="name">Verpackte Pakete</div><div class="meta">Bereit zum Versenden · Wert ${fmt(packValue)}</div></div><b>${S.packages.length} 📦</b></div>
+      <div style="display:flex;gap:8px;margin:12px 0">
+        <button class="btn gold" style="flex:1" ${inWarehouse<1?"disabled":""} onclick="packPackages(1)">📦 1 verpacken</button>
+        <button class="btn gold" style="flex:1" ${inWarehouse<5?"disabled":""} onclick="packPackages(5)">📦 5 verpacken</button>
+        <button class="btn gold" style="flex:1" ${inWarehouse<1?"disabled":""} onclick="packPackages(999)">📦 Alle verpacken</button>
+      </div>
+      <button class="btn gold" style="width:100%;font-size:1.05rem" ${S.packages.length<1?"disabled":""} onclick="shipPackages()">🚚 Alle Pakete versenden (${fmt(packValue)})</button>`;
   } else if (openPanel === "character"){
     html = characterHtml();
   } else if (openPanel === "help"){
@@ -1794,7 +1899,7 @@ function renderPanel(){
       🖥️ <b>Bestellen:</b> Parfüms kaufen, Lieferung kommt ins Lager.<br>
       📦 <b>Lager:</b> „Alle Regale füllen“ drücken, damit Kunden kaufen können.<br>
       💵 <b>Kassieren:</b> Wenn ein Kunde an der Kasse wartet. Manche kaufen 1, manche 3–4 Parfüms. Pro Verkauf +1'000 XP.<br>
-      ⭐ <b>Level 1–10:</b> Jedes Level schaltet teurere Parfüms frei. Auf Level 10 gibt es einmalig CHF 100'000 Bonus.<br>
+      ⭐ <b>Level 1–20:</b> Jedes Level schaltet teurere Parfüms frei, bis CHF 500'000 auf Level 20. Level 10: CHF 100'000 Bonus, Level 20: CHF 250'000 Bonus.<br>🏢 <b>Gebäude:</b> Im Ausbau kannst du das Gebäude 3× vergrössern (ab Level 5/10/15), dann passen mehr Regale rein.<br>📦 <b>Pakete verpacken:</b> Im Pakete-Menü Parfüms aus dem Lager verpacken und versenden = Geld + 1'000 XP pro Paket.<br>
       🦸 <b>Spezial-Event:</b> Alle 2 Minuten kommen Kid Danger und Captain Man und kaufen ein ganzes Regal leer!<br>
       ⚡ <b>Spezial-Event:</b> Alle 3 Minuten kommen The Thundermans und kaufen zwei Regale leer!<br>
       🕷️ <b>Spezial-Event:</b> Jede Minute kommt Spider-Man und kauft ein ganzes Regal leer!<br>
@@ -1857,8 +1962,17 @@ function confirmName(){
 }
 function buyExpansion(id){
   const x = EXPANSIONS.find(e => e.id === id);
-  if (!x || S.money < x.price) return;
-  if (id === "shelf" && S.shelves.length >= MAX_SHELVES) return;
+  if (!x) return;
+  if (id === "building"){
+    const st = buildingStage();
+    if (st >= 3 || levelOf(S.xp) < BUILDING_LEVELS[st] || S.money < BUILDING_COSTS[st]) return;
+    S.money -= BUILDING_COSTS[st]; S.buildingLevel = st + 1;
+    buildBuildingAnnex(); buildShelves();
+    toast("🏢 Gebäude vergrössert! Stufe " + S.buildingLevel + " – jetzt passen " + maxShelves() + " Regale rein!");
+    save(); updateHud(); renderPanel(); return;
+  }
+  if (S.money < x.price) return;
+  if (id === "shelf" && S.shelves.length >= maxShelves()) return;
   if (!x.repeat && S.expansions[id]) return;
   S.money -= x.price;
   if (id === "shelf"){ S.shelves.push({product:null, qty:0}); buildShelves(); }
@@ -1885,7 +1999,7 @@ function resetSave(){
   if (dragon){ dragon.fighters.forEach(f => scene.remove(f.parts.group)); if (dragon.fx) scene.remove(dragon.fx); dragon = null; }
   heroActive = false; thunderActive = false; spiderActive = false; dragonActive = false;
   heroTimer = 120; thunderTimer = 180; spiderTimer = 60; dragonTimer = 300; spawnTimer = 3;
-  buildShelves(); buildExpansionDecor();
+  buildShelves(); buildExpansionDecor(); buildBuildingAnnex(); refreshPackages();
   lampLights.forEach(l => l.intensity = 0.55);
   applyCharacter();
   save(); updateHud(); updateEventTimers(); closePanel();
@@ -1916,8 +2030,8 @@ function adminHtml(){
     <div class="row"><div class="grow"><div class="name">XP geben</div></div>
       <button class="btn small" onclick="adminGive('xp',5000)">+5'000</button>
       <button class="btn small" onclick="adminGive('xp',50000)">+50'000</button></div>
-    <div class="row"><div class="grow"><div class="name">Level setzen (1–10)</div></div>
-      <input type="number" id="adminLevel" min="1" max="10" value="${levelOf(S.xp)}" style="width:80px;margin:0">
+    <div class="row"><div class="grow"><div class="name">Level setzen (1–20)</div></div>
+      <input type="number" id="adminLevel" min="1" max="20" value="${levelOf(S.xp)}" style="width:80px;margin:0">
       <button class="btn small gold" onclick="adminSetLevel()">OK</button></div>
     <button class="btn" style="width:100%" onclick="adminUnlocked=false;closePanel()">Admin abmelden</button>`;
 }
@@ -1947,7 +2061,7 @@ function adminGive(kind, amount){
 }
 function adminSetLevel(){
   if (!adminUnlocked) return;
-  const lvl = Math.max(1, Math.min(10, parseInt(document.getElementById("adminLevel").value, 10) || 1));
+  const lvl = Math.max(1, Math.min(20, parseInt(document.getElementById("adminLevel").value, 10) || 1));
   S.xp = LEVEL_XP[lvl-1];
   if (lvl >= 10 && !S.bonusClaimed) document.getElementById("bonusBtn").classList.remove("hidden");
   save(); updateHud(); renderPanel();
@@ -2003,6 +2117,13 @@ document.getElementById("cashBtn").addEventListener("click", () => {
   if (waiting) cashUp(waiting);
 });
 document.getElementById("goldDot").addEventListener("click", () => showPanel("admin"));
+document.getElementById("bonus20Btn").addEventListener("click", () => {
+  if (levelOf(S.xp) >= 20 && !S.bonus20Claimed){
+    S.bonus20Claimed = true; S.money += 250000;
+    toast("🏆 Level-20-Bonus: +CHF 250'000!");
+    save(); updateHud();
+  }
+});
 document.getElementById("bonusBtn").addEventListener("click", () => {
   if (levelOf(S.xp) >= 10 && !S.bonusClaimed){
     S.bonusClaimed = true; S.money += 100000;
@@ -2106,7 +2227,7 @@ function updatePlayer(dt){
   const mv = computeMove(ix, iz, camYaw);
   if (mv.moving){
     const speed = 4.6;
-    player.position.x = Math.max(-7.35, Math.min(7.35, player.position.x + mv.x*speed*dt));
+    player.position.x = Math.max(-7.35, Math.min(7.35 + buildingStage()*3.1, player.position.x + mv.x*speed*dt));
     player.position.z = Math.max(-5.0, Math.min(5.45, player.position.z + mv.z*speed*dt));
   }
 }
@@ -2253,6 +2374,7 @@ if (typeof THREE === "undefined"){
   document.getElementById("startBtn").disabled = true;
 } else {
   buildScene();
+  buildBuildingAnnex(); refreshPackages();
   buildNewYear2027({bw:6.4,bannerY:3.02,backZ:-5.9,halfW:7.4,frontZ:6,sideX:-7.9,sideZ:-3.4,sideRy:Math.PI/2,corners:[[-7.1,-5.2],[7.1,-5.2],[-7.1,5.2],[7.1,5.2]],garlands:[-3.4,0.4,3.8],table:[-6.9,4.9]});
   updateHud();
   loop();
