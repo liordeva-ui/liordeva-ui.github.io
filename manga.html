@@ -486,11 +486,18 @@ function hilfePanel(){openPanel(`<h2>❓ Hilfe</h2><div class="sub" style="font-
 /* Admin */
 async function sha256(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));
  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-document.getElementById("adminDot").addEventListener("click",()=>{
+function adminLoginPanel(){
  const has=localStorage.getItem(ADMIN_KEY);
  openPanel(`<h2>🔐 Admin</h2><div class="sub">${has?"Admin-Code eingeben.":"Erstes Mal: Setze deinen geheimen Admin-Code."}</div>
  <input id="adminCode" type="password" placeholder="Admin-Code" autocomplete="off">
- <div style="margin-top:12px"><button class="btn gold" onclick="adminLogin()">${has?"Einloggen":"Code setzen"}</button></div>`)});
+ <div style="margin-top:12px"><button class="btn gold" onclick="adminLogin()">${has?"Einloggen":"Code setzen"}</button></div>
+ ${has?`<div style="margin-top:10px"><button class="btn ghost" onclick="adminResetAsk()">Code vergessen? Neuen Code setzen</button></div>`:""}`)}
+document.getElementById("adminDot").addEventListener("click",adminLoginPanel);
+function adminResetAsk(){openPanel(`<h2>🔑 Admin-Code zurücksetzen?</h2>
+ <div class="sub">Admin-Code wirklich zurücksetzen? Du setzt danach einen neuen Code. Dein Spielstand, Charakter und deine Sammlung bleiben erhalten.</div>
+ <div style="display:flex;gap:8px"><button class="btn gold" onclick="adminResetConfirm()">Ja, zurücksetzen</button>
+ <button class="btn ghost" onclick="adminLoginPanel()">Abbrechen</button></div>`)}
+function adminResetConfirm(){localStorage.removeItem(ADMIN_KEY);toast("🔑 Alter Admin-Code gelöscht – setze jetzt einen neuen Code");adminLoginPanel()}
 async function adminLogin(){const code=document.getElementById("adminCode").value;if(!code)return;
  const hash=await sha256(code),stored=localStorage.getItem(ADMIN_KEY);
  if(!stored){localStorage.setItem(ADMIN_KEY,hash);toast("🔐 Admin-Code gesetzt");adminPanel()}
