@@ -231,7 +231,7 @@
 
 <div id="welcome">
   <div class="card">
-    <div class="welcomeWord">Herzlich willkommen</div>
+    <div class="welcomeWord">🎆 Frohes neues Jahr 2027! 🎆</div><div class="welcomeWord">Herzlich willkommen</div>
     <h1>LSD Game</h1>
     <p>Baue dein Parfüm-Imperium auf: Bestelle Parfüms am Computer, fülle die Regale,
        bediene Kunden und steige bis Level 10 auf. Pro Verkauf gibt es 1'000 XP!</p>
@@ -2123,6 +2123,81 @@ function updateDoor(dt){
   if (doorL) doorL.position.x = -4.9 - doorOpen*0.72;
   if (doorR) doorR.position.x = -4.1 + doorOpen*0.72;
 }
+
+/* ===== Neujahr-Update 2027 ===== */
+const nyAnim={balloons:[],confetti:null,fireworks:[],lights:[],t:0};
+function nyTex(w,h,draw){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+function buildNewYear2027(cfg){
+ const G=new THREE.Group();scene.add(G);
+ const gold=new THREE.MeshStandardMaterial({color:0xd4af37,metalness:.85,roughness:.25});
+ const silver=new THREE.MeshStandardMaterial({color:0xdfe6ee,metalness:.9,roughness:.2});
+ const cols=[0xd4af37,0xc0c6ce,0xe63946,0x4361ee,0x2ec4b6,0xff8fab];
+ // Banner + grosse 2027
+ const banner=new THREE.Mesh(new THREE.PlaneGeometry(cfg.bw,cfg.bw*.13),new THREE.MeshBasicMaterial({map:nyTex(1600,210,(g,w,h)=>{
+   g.fillStyle="#17102b";g.fillRect(0,0,w,h);g.strokeStyle="#d4af37";g.lineWidth=10;g.strokeRect(8,8,w-16,h-16);
+   g.textAlign="center";g.fillStyle="#ffd700";g.font="bold 92px Georgia";g.fillText("🎆 Frohes neues Jahr 2027! 🎆",w/2,135);
+   for(let i=0;i<70;i++){g.fillStyle=["#ffd700","#fff","#ff8fab","#7dd3fc"][i%4];g.fillRect(Math.random()*w,Math.random()*h,7,3)}
+ })}));
+ banner.position.set(0,cfg.bannerY,cfg.backZ);G.add(banner);
+ const nums=new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.15),new THREE.MeshBasicMaterial({transparent:true,map:nyTex(1024,340,(g,w,h)=>{
+   g.clearRect(0,0,w,h);g.textAlign="center";g.font="bold 250px Georgia";g.lineWidth=14;g.strokeStyle="#8a6d00";g.strokeText("2027",w/2,255);
+   const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,"#fff3b0");gr.addColorStop(.5,"#ffd700");gr.addColorStop(1,"#b8860b");g.fillStyle=gr;g.fillText("2027",w/2,255);
+ })}));
+ nums.position.set(cfg.sideX,2.55,cfg.sideZ);nums.rotation.y=cfg.sideRy;G.add(nums);
+ // Ballons gold/silber in Ecken
+ cfg.corners.forEach((p,ci)=>{for(let i=0;i<5;i++){
+   const b=new THREE.Mesh(new THREE.SphereGeometry(.24,20,16),i%2?silver:gold);
+   b.scale.y=1.22;b.position.set(p[0]+(i%3-1)*.34,2.55+Math.floor(i/3)*.48+(i%2)*.18,p[1]+((i*7)%3-1)*.18);
+   b.userData.y=b.position.y;b.userData.ph=ci*1.7+i;G.add(b);nyAnim.balloons.push(b);
+   const s=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,1.5,5),new THREE.MeshBasicMaterial({color:0xffffff}));
+   s.position.set(b.position.x,b.position.y-.95,b.position.z);G.add(s);
+ }});
+ // Girlanden + Lichterketten quer durch den Shop
+ cfg.garlands.forEach((z,gi)=>{
+   for(let i=0;i<=28;i++){const x=-cfg.halfW+ (2*cfg.halfW)*i/28, y=3.85-Math.sin(i/28*Math.PI)*.45;
+     if(i%2===0){const tri=new THREE.Mesh(new THREE.ConeGeometry(.11,.24,3),new THREE.MeshStandardMaterial({color:cols[(i+gi)%cols.length],roughness:.6,side:THREE.DoubleSide}));
+       tri.position.set(x,y-.13,z);tri.rotation.x=Math.PI;G.add(tri)}
+     const bulb=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),new THREE.MeshBasicMaterial({color:[0xffd700,0xfff3b0,0xff8fab,0x7dd3fc][i%4]}));
+     bulb.position.set(x,y,z);bulb.userData.ph=i*.7+gi*2;G.add(bulb);nyAnim.lights.push(bulb);
+   }
+ });
+ // Konfetti fallend
+ const N=260,pos=new Float32Array(N*3),col=new Float32Array(N*3),c3=new THREE.Color();
+ for(let i=0;i<N;i++){pos[i*3]=(Math.random()*2-1)*cfg.halfW;pos[i*3+1]=Math.random()*4;pos[i*3+2]=cfg.backZ+1+Math.random()*(cfg.frontZ-cfg.backZ-1);
+   c3.setHex(cols[i%cols.length]);col[i*3]=c3.r;col[i*3+1]=c3.g;col[i*3+2]=c3.b}
+ const cg=new THREE.BufferGeometry();cg.setAttribute("position",new THREE.BufferAttribute(pos,3));cg.setAttribute("color",new THREE.BufferAttribute(col,3));
+ nyAnim.confetti=new THREE.Points(cg,new THREE.PointsMaterial({size:.07,vertexColors:true}));G.add(nyAnim.confetti);
+ // Feuerwerk draussen vor dem Schaufenster
+ for(let f=0;f<4;f++){const n=90,p2=new Float32Array(n*3),dirs=[];
+   for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,e=(Math.random()-.5)*Math.PI;dirs.push([Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e)*.35])}
+   const fg=new THREE.BufferGeometry();fg.setAttribute("position",new THREE.BufferAttribute(p2,3));
+   const pts=new THREE.Points(fg,new THREE.PointsMaterial({size:.16,color:cols[f%cols.length],transparent:true,opacity:1}));
+   pts.position.set(-7+f*4.6,6.4+(f%2)*1.7,cfg.frontZ+7.5);G.add(pts);
+   nyAnim.fireworks.push({pts,dirs,off:f*.27});
+ }
+ // Party-Tischchen in der Ecke mit Sektglaesern + Partyhueten
+ const tx=cfg.table[0],tz=cfg.table[1];
+ const top=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.06,24),gold);top.position.set(tx,.82,tz);G.add(top);
+ const leg=new THREE.Mesh(new THREE.CylinderGeometry(.05,.08,.82,12),silver);leg.position.set(tx,.41,tz);G.add(leg);
+ for(let i=0;i<4;i++){const a=i/4*Math.PI*2, gx=tx+Math.cos(a)*.3,gz=tz+Math.sin(a)*.3;
+   const glass=new THREE.Mesh(new THREE.CylinderGeometry(.07,.025,.16,12,1,true),new THREE.MeshStandardMaterial({color:0xfff3b0,transparent:true,opacity:.75,side:THREE.DoubleSide}));
+   glass.position.set(gx,.96,gz);G.add(glass);
+   const hat=new THREE.Mesh(new THREE.ConeGeometry(.11,.3,16),new THREE.MeshStandardMaterial({color:cols[i%cols.length],roughness:.5}));
+   hat.position.set(tx+Math.cos(a+.8)*.34,1.0,tz+Math.sin(a+.8)*.34);hat.rotation.z=.25;G.add(hat);
+ }
+}
+function updateNewYear2027(dt){
+ nyAnim.t+=dt;const t=nyAnim.t;
+ nyAnim.balloons.forEach(b=>{b.position.y=b.userData.y+Math.sin(t*1.4+b.userData.ph)*.07});
+ nyAnim.lights.forEach(l=>{const s=.75+Math.abs(Math.sin(t*3+l.userData.ph))*.7;l.scale.setScalar(s)});
+ if(nyAnim.confetti){const p=nyAnim.confetti.geometry.attributes.position;
+   for(let i=0;i<p.count;i++){let y=p.getY(i)-dt*.35;if(y<.03)y=3.9;p.setY(i,y);p.setX(i,p.getX(i)+Math.sin(t*2+i)*dt*.12)}
+   p.needsUpdate=true}
+ nyAnim.fireworks.forEach(f=>{const ph=((t*.45+f.off)%1),r=ph*2.6,p=f.pts.geometry.attributes.position;
+   for(let i=0;i<p.count;i++){p.setXYZ(i,f.dirs[i][0]*r,f.dirs[i][1]*r-ph*ph*.7,f.dirs[i][2]*r)}
+   p.needsUpdate=true;f.pts.material.opacity=1-ph});
+}
+
 function loop(){
   requestAnimationFrame(loop);
   const dt = Math.min(clock.getDelta(), 0.05);
@@ -2168,6 +2243,7 @@ function loop(){
   camera.position.set(player.position.x, EYE_Y, player.position.z);
   camera.rotation.y = camYaw;
   camera.rotation.x = camPitch;
+  updateNewYear2027(dt);
   renderer.render(scene, camera);
 }
 
@@ -2177,6 +2253,7 @@ if (typeof THREE === "undefined"){
   document.getElementById("startBtn").disabled = true;
 } else {
   buildScene();
+  buildNewYear2027({bw:6.4,bannerY:3.02,backZ:-5.9,halfW:7.4,frontZ:6,sideX:-7.9,sideZ:-3.4,sideRy:Math.PI/2,corners:[[-7.1,-5.2],[7.1,-5.2],[-7.1,5.2],[7.1,5.2]],garlands:[-3.4,0.4,3.8],table:[-6.9,4.9]});
   updateHud();
   loop();
 }
