@@ -19,6 +19,7 @@
   #hud { position:fixed; top:calc(env(safe-area-inset-top,0px) + 10px); left:10px; z-index:20;
     background:rgba(36,26,16,.92); border:1px solid #6e5426; border-radius:14px; padding:10px 14px;
     pointer-events:none; min-width:168px; box-shadow:0 4px 18px rgba(0,0,0,.45); }
+  #hudName { font-family:Georgia,serif; font-weight:800; color:#ffe9b8; font-size:.95rem; }
   #hudMoney { font-family:Georgia,serif; font-weight:800; font-size:1.35rem; color:#e8c87a; line-height:1.1; }
   #hud .line { font-size:.85rem; color:#f7f1e3; margin-top:3px; }
   #hud .line small { color:#c9b48f; }
@@ -92,6 +93,23 @@
   .bottle::before { content:""; position:absolute; top:-8px; left:50%; transform:translateX(-50%);
     width:12px; height:9px; border-radius:3px; background:linear-gradient(180deg,#ffe9b8,#c9a227); }
   .locked { opacity:.55; }
+  .charPreview { text-align:center; background:rgba(247,241,227,.06); border:1px solid #4a3823;
+    border-radius:14px; padding:16px 10px 12px; margin-bottom:12px; }
+  .charPreview .arms { display:flex; justify-content:center; align-items:flex-end; gap:34px; height:86px; }
+  .charPreview .arm { width:44px; height:78px; border-radius:22px 22px 14px 14px; position:relative;
+    box-shadow:inset 0 -10px 16px rgba(0,0,0,.35); }
+  .charPreview .arm.left { transform:rotate(14deg); } .charPreview .arm.right { transform:rotate(-14deg); }
+  .charPreview .hand { position:absolute; left:50%; bottom:-16px; transform:translateX(-50%);
+    width:38px; height:38px; border-radius:50%; box-shadow:inset 0 -6px 10px rgba(0,0,0,.25); }
+  .charPreview .watch { position:absolute; left:50%; bottom:18px; transform:translateX(-50%);
+    width:48px; height:13px; border-radius:6px; }
+  .optGrid { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 14px; }
+  .optBtn { border:2px solid #4a3823; background:rgba(247,241,227,.06); color:#f7f1e3;
+    border-radius:12px; padding:9px 12px; font-weight:800; cursor:pointer; touch-action:manipulation; }
+  .optBtn.selected { border-color:#e8c87a; background:rgba(201,162,39,.28); }
+  .optBtn .sw { display:inline-block; width:16px; height:16px; border-radius:50%;
+    vertical-align:-3px; margin-right:7px; border:1px solid rgba(255,255,255,.5); }
+  .danger { background:linear-gradient(135deg,#7f1d2d,#b3001b); border-color:#ff8fa3; color:#fff; }
   .closeRow { display:flex; justify-content:space-between; align-items:center; }
   input[type=password], input[type=text], input[type=number] { width:100%; padding:12px; border-radius:12px;
     border:1px solid #6e5426; background:rgba(0,0,0,.4); color:#f7f1e3; font-size:1rem; margin:8px 0; }
@@ -140,6 +158,7 @@
 <div id="scene"></div>
 
 <div id="hud" class="hidden">
+  <div id="hudName">Spieler</div>
   <div id="hudMoney">CHF 5'000</div>
   <div class="line">⭐ <small>Level</small> <b id="hudLevel">1</b> · ✨ <span id="hudXp">0</span> <small>XP</small></div>
   <div class="line">★ <small>Ruf</small> <span id="hudRep">0</span> · 🛒 <small>Verkäufe</small> <span id="hudSales">0</span></div>
@@ -164,7 +183,7 @@
   <button data-panel="order">Bestellen</button>
   <button data-panel="storage">Lager</button>
   <button data-panel="expand">Ausbau</button>
-  <button data-panel="help">Charakter</button>
+  <button data-panel="character">Charakter</button>
   <button data-panel="help">Hilfe</button>
 </nav>
 
@@ -190,6 +209,17 @@
        bediene Kunden und steige bis Level 10 auf. Pro Verkauf gibt es 1'000 XP!</p>
     <button id="startBtn" class="btn gold">▶ Spiel starten</button><br>
     <a class="backLink" href="index.html">← Zurück zu Lioris Games</a>
+  </div>
+</div>
+
+<div id="nameScreen" class="hidden" style="position:fixed;inset:0;z-index:65;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%, rgba(201,162,39,.32), rgba(20,16,12,.92) 74%);padding:20px">
+  <div style="text-align:center;max-width:460px;width:100%">
+    <div class="welcomeWord" style="font-family:Georgia,serif;font-style:italic;color:#ffe9b8;font-size:1.4rem">Neuer Spielstand</div>
+    <h1 style="font-family:Georgia,serif;color:#c9a227;font-size:2.2rem;margin:8px 0">Wie sollst du heissen?</h1>
+    <p>Gib deinem Charakter einen Namen. Leer lassen = „Spieler“.</p>
+    <input type="text" id="nameInput" maxlength="20" placeholder="Dein Name" autocomplete="off"
+      style="text-align:center;font-size:1.15rem">
+    <button id="nameBtn" class="btn gold" style="font-size:1.15rem;padding:14px 34px;margin-top:12px">▶ Los geht's</button>
   </div>
 </div>
 
@@ -233,15 +263,51 @@ const ADMIN_KEY = "lsd-game-direct-admin-v1";
 const SHELF_CAP = 12;
 const MAX_SHELVES = 5;
 
+const CHARACTER_OPTIONS = {
+  outfit: [
+    {id:"schwarz", name:"Schwarz", color:0x17181c},
+    {id:"grau", name:"Grau", color:0x6b7280},
+    {id:"blau", name:"Blau", color:0x1d4ed8},
+    {id:"rot", name:"Rot", color:0xb3001b},
+    {id:"weiss", name:"Weiss", color:0xf3f4f6}
+  ],
+  skin: [
+    {id:"hell", name:"Hell", color:0xffdbb4},
+    {id:"mittel", name:"Mittel", color:0xd9a066},
+    {id:"dunkel", name:"Dunkel", color:0x7c4a2d}
+  ],
+  watch: [
+    {id:"silber", name:"Silber", color:0xc0c6ce},
+    {id:"gold", name:"Gold", color:0xc9a227},
+    {id:"keine", name:"Keine Uhr", color:null}
+  ]
+};
+function defaultCharacter(){ return {outfit:"schwarz", skin:"mittel", watch:"silber"}; }
+function normalizeCharacter(c){
+  const d = defaultCharacter(), out = {};
+  Object.keys(CHARACTER_OPTIONS).forEach(k => {
+    out[k] = c && CHARACTER_OPTIONS[k].some(o => o.id === c[k]) ? c[k] : d[k];
+  });
+  return out;
+}
+function characterOption(kind){
+  return CHARACTER_OPTIONS[kind].find(o => o.id === S.character[kind]) || CHARACTER_OPTIONS[kind][0];
+}
 function defaultState(){
   return { money:5000, xp:0, sales:0, rep:0, warehouse:{}, shelves:[{product:null,qty:0},{product:null,qty:0}],
-    warehouseCap:30, expansions:{}, bonusClaimed:false, started:false };
+    warehouseCap:30, expansions:{}, bonusClaimed:false, started:false, character:defaultCharacter(),
+    playerName:"", nameChosen:false };
 }
 let S = defaultState();
 try {
   const raw = localStorage.getItem(SAVE_KEY);
   if (raw) { const p = JSON.parse(raw); if (p && typeof p.money === "number") S = Object.assign(defaultState(), p); }
 } catch(e) {}
+S.character = normalizeCharacter(S.character);
+if (typeof S.playerName !== "string") S.playerName = "";
+if (S.nameChosen === undefined) S.nameChosen = !!S.started; /* alte Spielstände nicht unterbrechen */
+function displayName(){ return (S.playerName || "").trim() || "Spieler"; }
+function escHtml(t){ return String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 /* Alte Spielstände mit >5 Regalen: Überschuss ins Lager, nichts geht verloren */
 while (S.shelves.length > MAX_SHELVES){
   const extra = S.shelves.pop();
@@ -260,6 +326,7 @@ const SHOP_W = 16, SHOP_D = 12;           /* x -8..+8, z -6 Rückwand .. +6 Fron
 const EYE_Y = 1.66;
 let scene, camera, renderer, clock;
 let player, shelfGroup, bottleGroup, decorGroup, doorL, doorR, adminDot, lampLights = [];
+let egoParts = null;
 let camYaw = 0, camPitch = -0.04;         /* Spawn Blick -z zu den Regalen */
 const keys = {};
 const joyVec = {x:0, y:0};
@@ -446,6 +513,40 @@ function makePlant(x, z, h){
 const SHELF_X = [-3, 0, -6, 3, 6];
 function shelfPos(i){ return {x:SHELF_X[i], z:-5.62}; }
 
+function buildEgoArms(){
+  const g = new THREE.Group();
+  const sleeveMat = mat(0x17181c, 0.85), skinMat = mat(0xd9a066, 0.65);
+  const watchMat = new THREE.MeshStandardMaterial({color:0xc0c6ce, metalness:0.85, roughness:0.3});
+  function arm(side){
+    const a = new THREE.Group();
+    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.062,0.078,0.46,16), sleeveMat);
+    sleeve.position.set(0,0,0); sleeve.rotation.x = 1.15; a.add(sleeve);
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.07,16), sleeveMat);
+    cuff.position.set(0,-0.1,-0.2); cuff.rotation.x = 1.15; a.add(cuff);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.068,18,14), skinMat);
+    hand.scale.set(0.9,0.75,1.25); hand.position.set(0,-0.14,-0.31); a.add(hand);
+    a.position.set(0.34*side,-0.34,-0.42);
+    a.rotation.z = -0.18*side; a.rotation.y = 0.12*side;
+    g.add(a); return a;
+  }
+  const left = arm(-1), right = arm(1);
+  const watch = new THREE.Mesh(new THREE.TorusGeometry(0.072,0.02,10,24), watchMat);
+  watch.position.set(0,-0.115,-0.235); watch.rotation.x = 1.15; left.add(watch);
+  const watchFace = new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,0.018,18), watchMat);
+  watchFace.position.set(0,-0.045,-0.26); watchFace.rotation.x = 0.5; left.add(watchFace);
+  camera.add(g);
+  egoParts = {group:g, sleeveMat, skinMat, watchMat, watch, watchFace};
+  applyCharacter();
+}
+function applyCharacter(){
+  if (!egoParts) return;
+  egoParts.sleeveMat.color.setHex(characterOption("outfit").color);
+  egoParts.skinMat.color.setHex(characterOption("skin").color);
+  const w = characterOption("watch");
+  const show = w.color !== null;
+  egoParts.watch.visible = show; egoParts.watchFace.visible = show;
+  if (show) egoParts.watchMat.color.setHex(w.color);
+}
 function buildScene(){
   scene = new THREE.Scene();
   scene.background = new THREE.Color(C.sky);
@@ -453,6 +554,7 @@ function buildScene(){
   camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.05, 160);
   camera.rotation.order = "YXZ";
   scene.add(camera);
+  buildEgoArms();
   renderer = new THREE.WebGLRenderer({antialias:true});
   renderer.setSize(innerWidth, innerHeight);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
@@ -1045,6 +1147,7 @@ function updateEventTimers(){
   }
 }
 function updateHud(){
+  document.getElementById("hudName").textContent = "🧍 " + displayName();
   document.getElementById("hudMoney").textContent = fmt(S.money);
   const lvl = levelOf(S.xp);
   document.getElementById("hudLevel").textContent = lvl;
@@ -1382,6 +1485,8 @@ function renderPanel(){
           : `<button class="btn small gold" ${S.money < x.price ? "disabled" : ""} onclick="buyExpansion('${x.id}')">${fmt(x.price)}</button>`}
       </div>`;
     });
+  } else if (openPanel === "character"){
+    html = characterHtml();
   } else if (openPanel === "help"){
     html = `<div class="closeRow"><h2>❓ Hilfe</h2><button class="btn small" onclick="closePanel()">✕</button></div>
       <p class="sub" style="line-height:1.65">
@@ -1398,6 +1503,55 @@ function renderPanel(){
     html = adminHtml();
   }
   el.innerHTML = html;
+}
+function characterHtml(){
+  const outfit = characterOption("outfit"), skin = characterOption("skin"), watch = characterOption("watch");
+  function opts(kind){
+    return `<div class="optGrid">` + CHARACTER_OPTIONS[kind].map(o =>
+      `<button class="optBtn ${S.character[kind] === o.id ? "selected" : ""}" onclick="setCharacter('${kind}','${o.id}')">` +
+      (o.color !== null ? `<span class="sw" style="background:${hex(o.color)}"></span>` : "") + o.name + `</button>`).join("") + `</div>`;
+  }
+  return `<div class="closeRow"><h2>🧍 Charakter</h2><button class="btn small" onclick="closePanel()">✕</button></div>
+    <p class="sub">Wähle dein Aussehen. In der Ego-Perspektive siehst du deine Arme, Hände und Uhr.</p>
+    <div class="charPreview"><div class="arms">
+      <div class="arm left" style="background:${hex(outfit.color)}">
+        ${watch.color !== null ? `<div class="watch" style="background:${hex(watch.color)}"></div>` : ""}
+        <div class="hand" style="background:${hex(skin.color)}"></div></div>
+      <div class="arm right" style="background:${hex(outfit.color)}">
+        <div class="hand" style="background:${hex(skin.color)}"></div></div>
+    </div><div class="meta" style="margin-top:24px"><b>${escHtml(displayName())}</b> · ${outfit.name} · Haut ${skin.name} · Uhr: ${watch.name}</div></div>
+    <div class="name">Dein Name</div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px">
+      <input type="text" id="charNameInput" maxlength="20" value="${escHtml(displayName())}" style="margin:0">
+      <button class="btn small gold" onclick="savePlayerName()">Speichern</button>
+    </div>
+    <div class="name">Outfit / Ärmel</div>${opts("outfit")}
+    <div class="name">Hautfarbe</div>${opts("skin")}
+    <div class="name">Uhr</div>${opts("watch")}
+    <div class="row"><div class="grow"><div class="name">Spielstand</div>
+      <div class="meta">Geld: ${fmt(S.money)} · Level ${levelOf(S.xp)} · ${S.xp.toLocaleString("de-CH")} XP · Verkäufe: ${S.sales}</div></div></div>
+    <button class="btn danger" style="width:100%" onclick="resetSave()">🗑️ Spielstand löschen</button>
+    <p class="sub" style="margin-top:8px">Löscht Geld, XP, Level, Lager, Regale und Ausbau. Dein Charakter und Admin-Code bleiben.</p>`;
+}
+function setCharacter(kind, id){
+  if (!CHARACTER_OPTIONS[kind] || !CHARACTER_OPTIONS[kind].some(o => o.id === id)) return;
+  S.character[kind] = id;
+  save(); applyCharacter(); renderPanel();
+  toast("🧍 Charakter gespeichert!");
+}
+function savePlayerName(){
+  const v = document.getElementById("charNameInput").value.trim().slice(0,20);
+  S.playerName = v || "Spieler"; S.nameChosen = true;
+  save(); updateHud(); renderPanel();
+  toast("🧍 Name gespeichert: " + displayName());
+}
+function confirmName(){
+  const v = document.getElementById("nameInput").value.trim().slice(0,20);
+  S.playerName = v || "Spieler"; S.nameChosen = true; S.started = true;
+  save();
+  document.getElementById("nameScreen").classList.add("hidden");
+  beginGame();
+  toast("👋 Willkommen, " + displayName() + "! CHF 5'000 Startkapital.");
 }
 function buyExpansion(id){
   const x = EXPANSIONS.find(e => e.id === id);
@@ -1416,14 +1570,23 @@ function buyExpansion(id){
   save(); updateHud(); renderPanel();
 }
 function resetSave(){
-  if (!confirm("Spielstand wirklich löschen und neu starten?")) return;
-  S = defaultState(); S.started = true;
+  if (!confirm("Wirklich löschen? Alles wird zurückgesetzt")) return;
+  const keepCharacter = normalizeCharacter(S.character);
+  S = defaultState(); S.started = true; S.character = keepCharacter;
+  /* Admin-Code liegt unter ADMIN_KEY und bleibt absichtlich erhalten. */
   customers.forEach(c => scene.remove(c.parts.group));
   customers.length = 0;
+  pending.length = 0;
+  if (heroes){ scene.remove(heroes.a.parts.group, heroes.b.parts.group); heroes = null; }
+  if (thunder){ scene.remove(thunder.a.parts.group, thunder.b.parts.group); thunder = null; }
+  heroActive = false; thunderActive = false; heroTimer = 120; thunderTimer = 180; spawnTimer = 3;
   buildShelves(); buildExpansionDecor();
   lampLights.forEach(l => l.intensity = 0.55);
-  save(); updateHud(); closePanel();
-  toast("Neues Spiel gestartet: CHF 5'000 Startkapital.");
+  applyCharacter();
+  save(); updateHud(); updateEventTimers(); closePanel();
+  document.getElementById("nameInput").value = "";
+  document.getElementById("nameScreen").classList.remove("hidden");
+  setTimeout(() => document.getElementById("nameInput").focus(), 50);
 }
 
 /* ================= Admin (versteckt) ================= */
@@ -1543,6 +1706,8 @@ document.getElementById("bonusBtn").addEventListener("click", () => {
   }
 });
 document.getElementById("startBtn").addEventListener("click", startGame);
+document.getElementById("nameBtn").addEventListener("click", confirmName);
+document.getElementById("nameInput").addEventListener("keydown", e => { if (e.key === "Enter") confirmName(); });
 
 /* Joystick: eigener Pointer, Capture auf dem Joystick-Element */
 (function(){
@@ -1607,6 +1772,16 @@ function checkAdminTap(x, y){
 
 /* ================= Haupt-Schleife ================= */
 function startGame(){
+  document.getElementById("welcome").classList.add("hidden");
+  if (!S.nameChosen){
+    document.getElementById("nameInput").value = S.playerName || "";
+    document.getElementById("nameScreen").classList.remove("hidden");
+    setTimeout(() => document.getElementById("nameInput").focus(), 50);
+    return;
+  }
+  beginGame();
+}
+function beginGame(){
   document.getElementById("welcome").classList.add("hidden");
   ["hud","goal","eventTimers","nav","joy","goldDot","cashBtn"].forEach(id =>
     document.getElementById(id).classList.remove("hidden"));
