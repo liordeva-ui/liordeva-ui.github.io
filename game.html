@@ -163,8 +163,15 @@
   #goldDot { position:fixed; right:14px; top:calc(env(safe-area-inset-top,0px) + 14px); width:14px; height:14px;
     border-radius:50%; background:radial-gradient(circle at 35% 35%, #ffe9b8, #c9a227); z-index:26; cursor:pointer;
     box-shadow:0 0 8px rgba(201,162,39,.85); animation:pulseGold 1.8s ease-in-out infinite; }
-  @media (max-width:560px){
-    #nav button { padding:10px 7px; font-size:.76rem; }
+  @media (max-width:640px){
+    /* Handy: Menüleiste in 2 Reihen, alle Buttons sichtbar (inkl. Werbung) */
+    #nav { left:8px; right:8px; transform:none; max-width:none;
+      display:grid; grid-template-columns:repeat(4,1fr); gap:4px; padding:6px; }
+    #nav button { padding:11px 2px; font-size:.78rem; min-width:0; overflow:hidden; }
+    #cashBtn { bottom:calc(env(safe-area-inset-bottom,0px) + 118px); }
+    #joy { bottom:calc(env(safe-area-inset-bottom,0px) + 118px); }
+    #floorBtn { bottom:calc(env(safe-area-inset-bottom,0px) + 242px) !important; }
+    #toast { bottom:calc(env(safe-area-inset-bottom,0px) + 196px); }
     #goal { top:calc(env(safe-area-inset-top,0px) + 142px); }
   }
 </style>
