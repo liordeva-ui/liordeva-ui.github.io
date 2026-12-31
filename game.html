@@ -438,6 +438,7 @@ const SHOP_W = 16, SHOP_D = 12;           /* x -8..+8, z -6 Rückwand .. +6 Fron
 const EYE_Y = 1.66;
 let scene, camera, renderer, clock;
 let designWallMeshes=[], designFloorMeshes=[], storageRoomGroup=null;
+let partitionRight=[], partitionLeft=[], mainPosterGroup=null;
 let player, shelfGroup, bottleGroup, decorGroup, doorL, doorR, adminDot, lampLights = [], ceilingMesh = null, floor2Group = null, playerFloor = 1;
 let egoParts = null;
 let camYaw = 0, camPitch = -0.04;         /* Spawn Blick -z zu den Regalen */
@@ -741,8 +742,8 @@ function buildScene(){
   /* Wände elfenbein + Vertäfelung + Goldleiste */
   function wall(w,h,d,x,y,z){ const m = box(w,h,d,C.wall,x,y,z); m.castShadow = false; designWallMeshes.push(m); return m; }
   wall(SHOP_W+0.5, 4.2, 0.24, 0, 2.1, -6.12);
-  wall(0.24, 4.2, SHOP_D+0.5, -8.12, 2.1, 0);
-  wall(0.24, 4.2, SHOP_D+0.5,  8.12, 2.1, 0);
+  partitionLeft.push(wall(0.24, 4.2, SHOP_D+0.5, -8.12, 2.1, 0));
+  partitionRight.push(wall(0.24, 4.2, SHOP_D+0.5,  8.12, 2.1, 0));
   /* Front z=+6 mit Türöffnung x -5.3..-3.7 (h 2.6) und Schaufenster x -1.5..3.5, y 1..3.1 */
   wall(2.95,4.2,0.24, -6.775,2.1,6.12);
   wall(2.2,4.2,0.24, -2.6,2.1,6.12);
@@ -751,12 +752,13 @@ function buildScene(){
   wall(5.0,1.0,0.24, 1.0,0.5,6.12);
   wall(5.0,1.1,0.24, 1.0,3.65,6.12);
   function wainscot(w,d,x,z){
-    box(w,0.95,d,C.panel,x,0.475,z).castShadow = false;
-    box(w === 0.06 ? 0.09 : w, 0.05, d === 0.06 ? 0.09 : d, C.gold, x, 0.98, z).castShadow = false;
+    const a=box(w,0.95,d,C.panel,x,0.475,z); a.castShadow = false;
+    const b=box(w === 0.06 ? 0.09 : w, 0.05, d === 0.06 ? 0.09 : d, C.gold, x, 0.98, z); b.castShadow = false;
+    return [a,b];
   }
   wainscot(SHOP_W,0.06,0,-5.97);
-  wainscot(0.06,SHOP_D,-7.97,0);
-  wainscot(0.06,SHOP_D, 7.97,0);
+  partitionLeft.push(...wainscot(0.06,SHOP_D,-7.97,0));
+  partitionRight.push(...wainscot(0.06,SHOP_D, 7.97,0));
   wainscot(2.7,0.06,-6.65,5.97); wainscot(2.2,0.06,-2.6,5.97);
   wainscot(5.0,0.06,1.0,5.97);   wainscot(4.5,0.06,5.75,5.97);
   /* Decke + Balken */
@@ -953,10 +955,13 @@ function makeStreetwearPoster(texIndex,w,h){
   return g;
 }
 function buildNewPosters(parent){
-  /* gross, gut sichtbar: rechte Wand, linke Wand, Rückwand */
+  if(mainPosterGroup) scene.remove(mainPosterGroup);
+  mainPosterGroup=new THREE.Group(); scene.add(mainPosterGroup);
+  const st=buildingStage();
+  const endX=8+st*3.1-0.18;
   const spots=[
-    [0,7.9,-4.4,-Math.PI/2,1.35,1.75],
-    [1,7.9,1.6,-Math.PI/2,1.35,1.75],
+    [0, st?endX:7.9, -3.4, -Math.PI/2,1.35,1.75],
+    [1, st?endX:7.9,  1.8, -Math.PI/2,1.35,1.75],
     [2,-7.9,-4.5,Math.PI/2,1.35,1.75],
     [3,-7.9,5.0,Math.PI/2,1.5,1.6],
     [1,5.7,5.9,Math.PI,1.3,1.7],
@@ -965,23 +970,49 @@ function buildNewPosters(parent){
   spots.forEach(sp=>{
     const g=makeStreetwearPoster(sp[0],sp[4],sp[5]);
     g.position.set(sp[1],2.15,sp[2]); g.rotation.y=sp[3];
-    (parent||scene).add(g);
+    mainPosterGroup.add(g);
   });
 }
 function buildStorageRoom(){
   if(!scene) return;
   if(storageRoomGroup) scene.remove(storageRoomGroup);
   storageRoomGroup=new THREE.Group(); scene.add(storageRoomGroup);
+  partitionLeft.forEach(m=>m.visible=!S.storageRoom);
   if(!S.storageRoom) return;
   const g=storageRoomGroup;
-  const fl=new THREE.Mesh(new THREE.PlaneGeometry(6,9),new THREE.MeshStandardMaterial({color:0x6b7280,roughness:.9}));
-  fl.rotation.x=-Math.PI/2; fl.position.set(-11.2,0.01,-1); fl.receiveShadow=true; g.add(fl); designFloorMeshes.push(fl);
-  designWallMeshes.push(box(0.25,4.2,9,C.wall,-14.2,2.1,-1,g));
-  designWallMeshes.push(box(6,4.2,0.25,C.wall,-11.2,2.1,-5.6,g));
-  designWallMeshes.push(box(6,4.2,0.25,C.wall,-11.2,2.1,3.6,g));
-  box(6,0.18,9,C.ceil,-11.2,4.3,-1,g);
-  const sign=makePlaque("🏭 LAGERRAUM",2.6,0.55); sign.position.set(-11.2,3.35,-5.42); g.add(sign);
-  /* grosse schwarze Holzregale mit Kartons + Flaschen */
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(6.4,9.4),new THREE.MeshStandardMaterial({color:0x6b7280,roughness:.9}));
+  fl.rotation.x=-Math.PI/2; fl.position.set(-11.2,0.012,-1); fl.receiveShadow=true; g.add(fl); designFloorMeshes.push(fl);
+  function dwall(w,h,d,x,y,z){const m=box(w,h,d,C.wall,x,y,z,g);m.castShadow=false;designWallMeshes.push(m);return m;}
+  dwall(0.25,4.2,9.4,-14.32,2.1,-1);
+  dwall(6.4,4.2,0.25,-11.2,2.1,-5.72);
+  dwall(6.4,4.2,0.25,-11.2,2.1,3.72);
+  /* Linke Ladenwand mit grossem offenem Durchgang z=-0.8..2.2 */
+  dwall(0.24,4.2,5.2,-8.12,2.1,-3.4);
+  dwall(0.24,4.2,3.8,-8.12,2.1,4.1);
+  dwall(0.24,1.5,3.0,-8.12,3.45,0.7);
+  box(0.3,0.14,3.2,C.gold,-8.12,2.72,0.7,g);
+  [-0.85,2.25].forEach(z=>box(0.32,2.72,0.16,C.darkWood,-8.12,1.36,z,g));
+  const doorSign=makePlaque("🏭 LAGERRAUM",2.2,0.46); doorSign.position.set(-7.95,3.05,0.7); doorSign.rotation.y=Math.PI/2; g.add(doorSign);
+  /* Vertäfelung + Goldleiste wie Hauptladen */
+  function wains(w,d,x,z){box(w,0.95,d,C.panel,x,0.475,z,g).castShadow=false;box(w===0.06?0.09:w,0.05,d===0.06?0.09:d,C.gold,x,0.98,z,g).castShadow=false;}
+  wains(0.06,9.2,-14.15,-1); wains(6.2,0.06,-11.2,-5.55); wains(6.2,0.06,-11.2,3.55);
+  box(6.4,0.18,9.4,C.ceil,-11.2,4.32,-1,g).castShadow=false;
+  [-4,0,3].forEach(z=>box(6.2,0.22,0.3,C.darkWood,-11.2,4.1,z,g));
+  const sign=makePlaque("🏭 LAGERRAUM",2.6,0.55); sign.position.set(-11.2,3.35,-5.55); g.add(sign);
+  /* Streetwear-Poster + Fenster + Lampen */
+  [[3,-14.15,-3.2,Math.PI/2],[0,-11.0,3.55,Math.PI]].forEach(sp=>{
+    const poster=makeStreetwearPoster(sp[0],1.25,1.6);
+    poster.position.set(sp[1],2.2,sp[2]); poster.rotation.y=sp[3]; g.add(poster);
+  });
+  const glass=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.5),new THREE.MeshStandardMaterial({color:0xbcd9ea,transparent:true,opacity:0.35,roughness:0.08,side:THREE.DoubleSide}));
+  glass.position.set(-12.6,2.35,3.58); glass.rotation.y=Math.PI; g.add(glass);
+  box(2.75,0.12,0.14,C.plaque,-12.6,3.14,3.58,g); box(2.75,0.12,0.14,C.plaque,-12.6,1.56,3.58,g);
+  [-12.8,-9.8].forEach(x=>{
+    cyl(0.015,0.015,0.62,0x111111,x,3.9,-1,g,6);
+    const shade=cyl(0.09,0.34,0.34,C.wall,x,3.38,-1,g,24); shade.material.side=THREE.DoubleSide;
+    const bulb=sph(0.07,0xffe2ae,x,3.28,-1,g); bulb.material=new THREE.MeshBasicMaterial({color:0xffe2ae});
+    const pt=new THREE.PointLight(0xffdfae,0.55,11); pt.position.set(x,3.35,-1); g.add(pt);
+  });
   [-4.2,-1.2,1.8].forEach(z=>{
     const r=new THREE.Group(); r.position.set(-13.55,0,z); r.rotation.y=Math.PI/2; g.add(r);
     box(2.7,2.8,0.08,0x0d0a08,0,1.4,-0.28,r);
@@ -1137,22 +1168,69 @@ function buildBuildingAnnex(){
   if (!scene) return;
   if (annexGroup) scene.remove(annexGroup);
   annexGroup = new THREE.Group(); scene.add(annexGroup);
-  const st = buildingStage(); if (!st) return;
-  const w = st*3.1, x0 = 8, xc = x0 + w/2;
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(w,12), new THREE.MeshStandardMaterial({color:0x96683f,roughness:.55}));
-  floor.rotation.x = -Math.PI/2; floor.position.set(xc,0.005,0); floor.receiveShadow = true; annexGroup.add(floor); designFloorMeshes.push(floor);
-  designWallMeshes.push(box(w,4.2,0.3,0xf0e6d2,xc,2.1,-6,annexGroup));
-  box(w,0.25,12,0xf6efe0,xc,4.32,0,annexGroup);
-  box(0.3,4.2,12,0xe2d3b8,x0+w,2.1,0,annexGroup);
-  box(w,1.1,0.3,0xf0e6d2,xc,3.65,6,annexGroup);
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(5,w-0.4),0.62),
-    new THREE.MeshBasicMaterial({map:plaqueTex("GROSSER SHOP · Stufe " + st, "#241a10", "#e8c87a")}));
-  sign.position.set(xc,3.35,-5.82); annexGroup.add(sign);
-  for (let i=0;i<st;i++){
-    const lamp = sph(0.13,0xffe9b8,x0+1.55+i*3.1,3.55,0,annexGroup);
-    lamp.material = new THREE.MeshBasicMaterial({color:0xffe9b8});
-    cyl(0.02,0.02,0.7,0x222222,x0+1.55+i*3.1,3.95,0,annexGroup,6);
+  const st = buildingStage();
+  /* Alte rechte Wand komplett weg = grosser offener Durchgang in den Anbau */
+  partitionRight.forEach(m=>m.visible=!st);
+  buildNewPosters(scene);
+  buildExpansionDecor();
+  if (!st) return;
+  const w = st*3.1, x0 = 8, xc = x0 + w/2, xe = x0 + w;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(w+0.3,12.3), new THREE.MeshStandardMaterial({map:woodTexture(),roughness:.55}));
+  floor.rotation.x = -Math.PI/2; floor.position.set(xc,0.008,0); floor.receiveShadow = true; annexGroup.add(floor); designFloorMeshes.push(floor);
+  const rug=new THREE.Mesh(new THREE.BoxGeometry(Math.max(2,w-1.2),0.03,4.4),new THREE.MeshStandardMaterial({map:carpetTexture(),roughness:0.95}));
+  rug.position.set(xc,0.02,0.4); rug.receiveShadow=true; annexGroup.add(rug);
+  function dwall(ww,hh,dd,x,y,z){const m=box(ww,hh,dd,C.wall,x,y,z,annexGroup);m.castShadow=false;designWallMeshes.push(m);return m;}
+  /* Rückwand + Endwand + Front mit Schaufenstern, alles Design-Farbe */
+  dwall(w+0.5,4.2,0.24,xc,2.1,-6.12);
+  dwall(0.24,4.2,12.5,xe+0.12,2.1,0);
+  dwall(w+0.5,1.0,0.24,xc,0.5,6.12);
+  dwall(w+0.5,1.1,0.24,xc,3.65,6.12);
+  for(let i=0;i<=st;i++) dwall(0.55,2.1,0.24,x0+0.28+i*3.1,2.05,6.12);
+  const glassMat=new THREE.MeshStandardMaterial({color:0xbcd9ea,transparent:true,opacity:0.32,roughness:0.08,metalness:0.2,side:THREE.DoubleSide});
+  for(let i=0;i<st;i++){
+    const wx=x0+1.83+i*3.1;
+    const win=new THREE.Mesh(new THREE.PlaneGeometry(2.55,2.1),glassMat);
+    win.position.set(wx,2.05,6.02); annexGroup.add(win);
+    box(2.7,0.14,0.18,C.plaque,wx,3.14,6.02,annexGroup);
+    box(2.7,0.14,0.18,C.plaque,wx,0.97,6.02,annexGroup);
+    box(0.12,2.2,0.16,C.plaque,wx,2.05,6.02,annexGroup);
+    /* Sockel mit Flasche im Schaufenster */
+    cyl(0.27,0.31,0.95,0x2e2015,wx,0.475,5.35,annexGroup,20);
+    const b=makeBottle(DECOR_BOTTLES[i%DECOR_BOTTLES.length],1.5); b.position.set(wx,0.97,5.35); annexGroup.add(b);
   }
+  /* Vertäfelung + Goldleiste wie Hauptladen */
+  function wains(ww,dd,x,z){box(ww,0.95,dd,C.panel,x,0.475,z,annexGroup).castShadow=false;box(ww===0.06?0.09:ww,0.05,dd===0.06?0.09:dd,C.gold,x,0.98,z,annexGroup).castShadow=false;}
+  wains(w,0.06,xc,-5.97); wains(0.06,12,xe-0.03,0); wains(w,0.06,xc,5.97);
+  /* Decke + Balken sauber angeschlossen */
+  box(w+0.5,0.15,12.5,C.ceil,xc,4.3,0,annexGroup).castShadow=false;
+  [-4,0,4].forEach(z=>box(w,0.22,0.3,C.darkWood,xc,4.08,z,annexGroup));
+  /* Goldene Säulen am Durchgang (keine Wand!) */
+  [-5.7,5.7].forEach(z=>{box(0.34,4.2,0.34,C.darkWood,x0,2.1,z,annexGroup);box(0.4,0.18,0.4,C.gold,x0,4.05,z,annexGroup);});
+  const sign = makePlaque("GROSSER SHOP · Stufe " + st, Math.min(5.4,w-0.3), 0.66);
+  sign.position.set(xc,3.55,-5.94); annexGroup.add(sign);
+  const sign2 = makePlaque("LSD GAME · PARFÜM", Math.min(4.6,w-0.3), 0.55);
+  sign2.position.set(xc,3.62,5.9); sign2.rotation.y=Math.PI; annexGroup.add(sign2);
+  /* Extra Streetwear-Poster Frontwand innen */
+  const fp=makeStreetwearPoster(st%4,1.2,1.55);
+  fp.position.set(x0+0.85,2.15,5.9); fp.rotation.y=Math.PI; annexGroup.add(fp);
+  /* Hängelampen mit Licht wie Hauptladen */
+  for (let i=0;i<st;i++){
+    const lx=x0+1.55+i*3.1;
+    cyl(0.015,0.015,0.62,0x111111,lx,3.9,0.6,annexGroup,6);
+    const shade=cyl(0.09,0.34,0.34,C.wall,lx,3.38,0.6,annexGroup,24); shade.material.side=THREE.DoubleSide;
+    const bulb=sph(0.07,0xffe2ae,lx,3.28,0.6,annexGroup); bulb.material=new THREE.MeshBasicMaterial({color:0xffe2ae});
+    const pt=new THREE.PointLight(0xffdfae,0.55,11); pt.position.set(lx,3.35,0.6); annexGroup.add(pt);
+  }
+  /* Pflanzen + Bank im Anbau */
+  [[xe-0.75,5.2],[xe-0.75,-5.2]].forEach(pos=>{
+    const g=new THREE.Group(); g.position.set(pos[0],0,pos[1]); annexGroup.add(g);
+    cyl(0.24,0.17,0.42,0x7a4a2a,0,0.21,0,g,16); cyl(0.035,0.05,0.9,0x4a3220,0,0.85,0,g,8);
+    sph(0.36,0x2e6b34,0,1.45,0,g); sph(0.24,0x357a3c,-0.28,1.25,0,g); sph(0.24,0x2e6b34,0.28,1.3,0,g);
+  });
+  const bench=new THREE.Group(); bench.position.set(xe-0.65,0,3.9); bench.rotation.y=Math.PI/2; annexGroup.add(bench);
+  box(1.7,0.32,0.62,0x0f766e,0,0.42,0,bench); box(1.7,0.62,0.16,0x0b5c55,0,0.82,-0.26,bench);
+  [-0.72,0.72].forEach(x=>box(0.14,0.3,0.55,C.darkWood,x,0.15,0,bench));
+  applyDesign();
 }
 function refreshPackages(){
   if (!scene) return;
@@ -1207,10 +1285,26 @@ function buildSecondFloor(){
     new THREE.MeshStandardMaterial({map:woodTexture(), roughness:0.55}));
   fl.rotation.x = -Math.PI/2; fl.position.set(0,Y,0); fl.receiveShadow = true; floor2Group.add(fl); designFloorMeshes.push(fl);
   box(SHOP_W+0.5,0.18,SHOP_D+0.5,C.darkWood,0,Y-0.1,0,floor2Group);
-  designWallMeshes.push(box(SHOP_W+0.5,4.2,0.24,C.wall,0,Y+2.1,-6.12,floor2Group));
-  box(0.24,4.2,SHOP_D+0.5,C.wall,-8.12,Y+2.1,0,floor2Group);
-  box(0.24,4.2,SHOP_D+0.5,C.wall,8.12,Y+2.1,0,floor2Group);
-  box(SHOP_W+0.5,4.2,0.24,C.wall,0,Y+2.1,6.12,floor2Group);
+  function dwall2(ww,hh,dd,x,y,z){const m=box(ww,hh,dd,C.wall,x,y,z,floor2Group);m.castShadow=false;designWallMeshes.push(m);return m;}
+  dwall2(SHOP_W+0.5,4.2,0.24,0,Y+2.1,-6.12);
+  dwall2(0.24,4.2,SHOP_D+0.5,-8.12,Y+2.1,0);
+  dwall2(0.24,4.2,SHOP_D+0.5,8.12,Y+2.1,0);
+  dwall2(SHOP_W+0.5,1.0,0.24,0,Y+0.5,6.12);
+  dwall2(SHOP_W+0.5,1.1,0.24,0,Y+3.65,6.12);
+  [-7.7,-2.6,2.6,7.7].forEach(x=>dwall2(0.6,2.1,0.24,x,Y+2.05,6.12));
+  const glass2=new THREE.MeshStandardMaterial({color:0xbcd9ea,transparent:true,opacity:0.32,roughness:0.08,side:THREE.DoubleSide});
+  [-5.15,0,5.15].forEach(x=>{
+    const win=new THREE.Mesh(new THREE.PlaneGeometry(4.5,2.1),glass2);
+    win.position.set(x,Y+2.05,6.02); floor2Group.add(win);
+    box(4.65,0.14,0.18,C.plaque,x,Y+3.14,6.02,floor2Group);
+    box(4.65,0.14,0.18,C.plaque,x,Y+0.97,6.02,floor2Group);
+  });
+  function wains2(ww,dd,x,z){box(ww,0.95,dd,C.panel,x,Y+0.475,z,floor2Group).castShadow=false;box(ww===0.06?0.09:ww,0.05,dd===0.06?0.09:dd,C.gold,x,Y+0.98,z,floor2Group).castShadow=false;}
+  wains2(SHOP_W,0.06,0,-5.97); wains2(0.06,SHOP_D,-7.97,0); wains2(0.06,SHOP_D,7.97,0); wains2(SHOP_W,0.06,0,5.97);
+  [[2,7.9,-3.6,-Math.PI/2],[3,7.9,1.8,-Math.PI/2],[1,-7.9,-3.8,Math.PI/2],[0,-7.9,1.4,Math.PI/2]].forEach(sp=>{
+    const poster=makeStreetwearPoster(sp[0],1.3,1.7);
+    poster.position.set(sp[1],Y+2.15,sp[2]); poster.rotation.y=sp[3]; floor2Group.add(poster);
+  });
   box(SHOP_W+0.5,0.15,SHOP_D+0.5,C.ceil,0,Y+4.3,0,floor2Group);
   [-4,0,4].forEach(z => box(SHOP_W,0.22,0.3,C.darkWood,0,Y+4.08,z,floor2Group));
   const sign = makePlaque("2. ETAGE · PARFÜM", 6.4, 0.72);
@@ -1264,7 +1358,8 @@ function buildExpansionDecor(){
   }
   /* Streetwear-Poster extra (Luxus-Licht) */
   if (S.expansions.light){
-    const spots=[[3,-7.9,-0.6,Math.PI/2],[2,7.9,-1.2,-Math.PI/2],[0,-7.9,1.6,Math.PI/2],[1,7.9,4.6,-Math.PI/2]];
+    const st2=buildingStage(), endX2=8+st2*3.1-0.18;
+    const spots=[[3,-7.9,-0.6,Math.PI/2],[2,st2?endX2:7.9,-1.2,-Math.PI/2],[0,-7.9,1.6,Math.PI/2],[1,st2?endX2:7.9,4.6,-Math.PI/2]];
     spots.forEach(sp=>{
       const g=makeStreetwearPoster(sp[0],1.15,1.5);
       g.position.set(sp[1],2.1,sp[2]); g.rotation.y=sp[3];
@@ -2669,8 +2764,21 @@ function updatePlayer(dt){
   const mv = computeMove(ix, iz, camYaw);
   if (mv.moving){
     const speed = 4.6;
-    player.position.x = Math.max(S.storageRoom && player.position.z>-5 && player.position.z<3.2 ? -13.6 : -7.35, Math.min(7.35 + buildingStage()*3.1, player.position.x + mv.x*speed*dt));
-    player.position.z = Math.max(-5.0, Math.min(5.45, player.position.z + mv.z*speed*dt));
+    let nx = player.position.x + mv.x*speed*dt;
+    let nz = Math.max(-5.0, Math.min(5.45, player.position.z + mv.z*speed*dt));
+    const maxX = playerFloor === 2 ? 7.35 : 7.35 + buildingStage()*3.1;
+    nx = Math.min(maxX, nx);
+    if (S.storageRoom && playerFloor === 1){
+      const inDoor = nz > -0.45 && nz < 1.9;
+      if (nx < -7.35 && player.position.x >= -7.35 && !inDoor) nx = -7.35;
+      if (nx > -8.4 && player.position.x <= -8.4 && !inDoor) nx = -8.4;
+      nx = Math.max(-13.65, nx);
+      if (player.position.x < -8.4) nz = Math.max(-5.0, Math.min(3.15, nz));
+    } else {
+      nx = Math.max(-7.35, nx);
+    }
+    player.position.x = nx;
+    player.position.z = nz;
   }
 }
 function updateDoor(dt){
