@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>LSD Game – Parfüm Shop Simulator</title>
-<meta name="description" content="LSD Game direkt online spielen: Baue dein Parfüm-Imperium auf, bediene Kunden, sammle XP und steige bis Level 30 auf.">
+<meta name="description" content="LSD Game direkt online spielen: Baue dein Parfüm-Imperium auf, bediene Kunden, sammle XP und steige bis Level 40 auf.">
 <meta name="theme-color" content="#14100c">
 <style>
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -145,6 +145,7 @@
   #koljaBanner { background:radial-gradient(circle at 50% 45%, rgba(201,162,39,.38), rgba(12,12,14,.94) 72%); }
   #dbBanner { background:radial-gradient(circle at 50% 45%, rgba(249,115,22,.45), rgba(20,5,45,.92) 72%); }
   #dbWinBanner { background:radial-gradient(circle at 50% 45%, rgba(245,197,66,.5), rgba(60,20,0,.9) 72%); }
+  #rushBanner .big { text-shadow:0 0 24px #ff8f00, 0 4px 0 #b3001b, 0 8px 28px #000; }
   #heroBanner .big, #thunderBanner .big, #spiderBanner .big, #koljaBanner .big, #dbBanner .big, #dbWinBanner .big { font-size:clamp(1.9rem,8.5vw,4.2rem); font-weight:900;
     letter-spacing:.02em; line-height:1.08; color:#fff; animation:heroZoom .55s ease-out; }
   #heroBanner .big { text-shadow:0 0 24px #f5c542, 0 4px 0 #b3001b, 0 8px 28px #000; }
@@ -184,12 +185,14 @@
   <div class="eventTimer" id="thTimer" title="The Thundermans kommen alle 3 Minuten"><span class="tag">TH</span><span id="thTime">2:15</span></div>
   <div class="eventTimer" id="smTimer" title="Spider-Man kommt jede Minute"><span class="tag">SM</span><span id="smTime">0:45</span></div>
   <div class="eventTimer" id="kgTimer" title="Kolja Goldstein kommt alle 4 Minuten"><span class="tag">KG</span><span id="kgTime">2:35</span></div>
+  <div class="eventTimer" id="rhTimer" title="Rush Hour alle 10 Minuten: Laden sehr voll"><span class="tag">RH</span><span id="rhTime">10:00</span></div>
   <div class="eventTimer" id="dbTimer" title="Dragon Ball kämpft alle 5 Minuten gegen Gojo &amp; Sukuna"><span class="tag">DB</span><span id="dbTime">4:00</span></div>
 </div>
 <div id="goldDot" class="hidden" title=""></div>
 <button id="bonusBtn" class="btn gold hidden">🎁 CHF 100'000 Bonus abholen</button>
 <button id="bonus20Btn" class="btn gold hidden" style="position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 196px);z-index:28">🏆 CHF 250'000 Level-20-Bonus</button>
 <button id="bonus30Btn" class="btn gold hidden" style="position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 258px);z-index:28">👑 CHF 1'000'000 Level-30-Bonus</button>
+<button id="bonus40Btn" class="btn gold hidden" style="position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 320px);z-index:28">💎 CHF 2'500'000 Level-40-Bonus</button>
 <button id="floorBtn" class="btn gold hidden" style="position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 196px);z-index:28">⬆️ 2. Etage</button>
 <button id="cashBtn" class="btn gold hidden" disabled>💵 Kassieren</button>
 
@@ -204,6 +207,8 @@
   <button data-panel="storage">Lager</button>
   <button data-panel="expand">Ausbau</button>
   <button data-panel="packages">📦 Pakete</button>
+  <button data-panel="design">🎨 Design</button>
+  <button data-panel="ads">📣 Werbung</button>
   <button data-panel="character">Charakter</button>
   <button data-panel="help">Hilfe</button>
 </nav>
@@ -227,6 +232,7 @@
   <div class="stars">🕷️ 🕸️ 🕷️</div>
 </div>
 
+<div id="rushBanner" class="hidden"><div class="stars">🔥 🔥 🔥</div><div class="big">RUSH HOUR!<br>LADEN VOLL!</div><div class="stars">🔥 🔥 🔥</div></div>
 <div id="koljaBanner" class="hidden">
   <div class="stars">★ ★ ★</div>
   <div class="big">KOLJA GOLDSTEIN<br>IS HERE!</div>
@@ -249,7 +255,7 @@
     <div class="welcomeWord">🎆 Frohes neues Jahr 2027! 🎆</div><div class="welcomeWord">Herzlich willkommen</div>
     <h1>LSD Game</h1>
     <p>Baue dein Parfüm-Imperium auf: Bestelle Parfüms am Computer, fülle die Regale,
-       bediene Kunden und steige bis Level 30 auf. Pro Verkauf gibt es 1'000 XP!</p>
+       bediene Kunden und steige bis Level 40 auf. Pro Verkauf gibt es 1'000 XP!</p>
     <button id="startBtn" class="btn gold">▶ Spiel starten</button><br>
     <a class="backLink" href="index.html">← Zurück zu Lioris Games</a>
   </div>
@@ -310,9 +316,19 @@ const PRODUCTS = [
   {id:"dragon27", name:"Dragon Emperor No. 27",       brand:"Exklusiv",                level:27, buy:640000,sell:1120000,color:0xdc2626, cap:0xf59e0b, shape:"rect"},
   {id:"celestial28",name:"Celestial Gold No. 28",     brand:"Exklusiv",                level:28, buy:715000,sell:1250000,color:0xfde68a, cap:0x92400e, shape:"round"},
   {id:"infinity29",name:"Infinity Diamond No. 29",    brand:"Exklusiv",                level:29, buy:800000,sell:1400000,color:0xe0f2fe, cap:0x0369a1, shape:"tall"},
-  {id:"supreme30",name:"Supreme Emperor No. 30",      brand:"Exklusiv",                level:30, buy:900000,sell:1600000,color:0xffd700, cap:0x7c2d12, shape:"flask"}
+  {id:"supreme30",name:"Supreme Emperor No. 30",      brand:"Exklusiv",                level:30, buy:900000,sell:1600000,color:0xffd700, cap:0x7c2d12, shape:"flask"},
+  {id:"onyx31",name:"Onyx Emperor No. 31",brand:"Exklusiv",level:31,buy:1000000,sell:1780000,color:0x111827,cap:0xffd700,shape:"rect"},
+  {id:"sapphire32",name:"Sapphire Crown No. 32",brand:"Exklusiv",level:32,buy:1120000,sell:1980000,color:0x1d4ed8,cap:0xe0f2fe,shape:"tall"},
+  {id:"velvet33",name:"Velvet Rose No. 33",brand:"Exklusiv",level:33,buy:1250000,sell:2200000,color:0x9d174d,cap:0xfbcfe8,shape:"flask"},
+  {id:"gold34",name:"Golden Dynasty No. 34",brand:"Exklusiv",level:34,buy:1400000,sell:2460000,color:0xf59e0b,cap:0x78350f,shape:"round"},
+  {id:"arctic35",name:"Arctic Diamond No. 35",brand:"Exklusiv",level:35,buy:1560000,sell:2740000,color:0xa5f3fc,cap:0x155e75,shape:"tall"},
+  {id:"royal36",name:"Royal Amethyst No. 36",brand:"Exklusiv",level:36,buy:1740000,sell:3050000,color:0x7c3aed,cap:0xfde68a,shape:"flask"},
+  {id:"crimson37",name:"Crimson Legend No. 37",brand:"Exklusiv",level:37,buy:1940000,sell:3400000,color:0xdc2626,cap:0x111827,shape:"rect"},
+  {id:"emerald38",name:"Emerald Infinity No. 38",brand:"Exklusiv",level:38,buy:2160000,sell:3780000,color:0x059669,cap:0xffd700,shape:"round"},
+  {id:"platinum39",name:"Platinum Universe No. 39",brand:"Exklusiv",level:39,buy:2400000,sell:4200000,color:0xe5e7eb,cap:0x374151,shape:"tall"},
+  {id:"ultimate40",name:"Ultimate Emperor No. 40",brand:"Exklusiv",level:40,buy:2700000,sell:4800000,color:0xffd700,cap:0x111827,shape:"flask"}
 ];
-const LEVEL_XP = [0,5000,15000,30000,50000,80000,120000,170000,230000,300000,390000,500000,630000,780000,950000,1150000,1380000,1650000,1950000,2300000,2700000,3150000,3650000,4200000,4800000,5450000,6150000,6900000,7700000,8550000];
+const LEVEL_XP = [0,5000,15000,30000,50000,80000,120000,170000,230000,300000,390000,500000,630000,780000,950000,1150000,1380000,1650000,1950000,2300000,2700000,3150000,3650000,4200000,4800000,5450000,6150000,6900000,7700000,8550000,9500000,10550000,11700000,12950000,14300000,15750000,17300000,18950000,20700000,22600000];
 const EXPANSIONS = [
   {id:"shelf",    name:"Neues Regal",        desc:"+1 Verkaufsregal (mehr Platz durch Gebäude-Ausbau und 2. Etage)", price:1500,  repeat:true},
   {id:"warehouse",name:"Grösseres Lager",    desc:"+40 Lagerplätze",                      price:2000,  repeat:true},
@@ -321,8 +337,26 @@ const EXPANSIONS = [
   {id:"brand",    name:"Eigene Marke",       desc:"Schaltet „LSD Game Signature No. 1“ frei (ab Level 9)", price:15000},
   {id:"shop2",    name:"Zweiter Shop",       desc:"Zweiter Ausstelltisch + doppelt so viele Kunden", price:40000},
   {id:"building", name:"🏢 Gebäude vergrössern", desc:"Shop sichtbar grösser: Stufe 1 ab Level 5, Stufe 2 ab Level 10, Stufe 3 ab Level 15. +2 Regale pro Stufe", price:25000, repeat:true},
+  {id:"storageroom",name:"🏭 Grosser Lagerraum",desc:"Ab Level 40: eigener Lagerraum links +500 Lagerplätze",price:5000000},
   {id:"floor2",   name:"🏬 Zweite Etage bauen", desc:"Ab Level 30: ganze zweite Etage mit Treppe und Platz für +6 Regale oben", price:3000000}
 ];
+const WALL_OPTIONS=[
+ {id:"creme",name:"Creme (Original)",color:0xf0e6d2},{id:"weiss",name:"Weiss",color:0xf8fafc},
+ {id:"schwarz",name:"Schwarz",color:0x1f2937},{id:"grau",name:"Grau",color:0x9ca3af},
+ {id:"beige",name:"Beige",color:0xd6c7a8},{id:"rosa",name:"Rosa",color:0xf9c5d5},
+ {id:"blau",name:"Hellblau",color:0xbfdbfe},{id:"gruen",name:"Mintgrün",color:0xbbf7d0},
+ {id:"lila",name:"Lila",color:0xddd6fe},{id:"bordeaux",name:"Bordeaux",color:0x7f1d2d},
+ {id:"gold",name:"Gold-Beige",color:0xe8c87a}];
+const FLOOR_OPTIONS=[
+ {id:"holz",name:"Holz hell (Original)"},{id:"holzschwarz",name:"Holz schwarz"},
+ {id:"holzdunkel",name:"Holz dunkel"},{id:"marmor",name:"Marmor weiss"},
+ {id:"marmorschwarz",name:"Marmor schwarz"},{id:"fliesen",name:"Fliesen grau"},
+ {id:"teppichrot",name:"Teppich rot"}];
+const ADS=[
+ {id:"plakat",name:"🪧 Plakat-Werbung",desc:"Plakate in der Stadt · 1.5× Kunden für 5 Minuten",price:2000,minutes:5,boost:1.5},
+ {id:"radio",name:"📻 Radio-Werbung",desc:"Spot im Radio · 2× Kunden für 3 Minuten",price:5000,minutes:3,boost:2},
+ {id:"social",name:"📱 Social Media",desc:"TikTok/Instagram · 3× Kunden für 5 Minuten",price:15000,minutes:5,boost:3},
+ {id:"tv",name:"📺 TV-Werbung",desc:"Grosser TV-Spot · 5× Kunden für 10 Minuten",price:50000,minutes:10,boost:5}];
 const BUILDING_COSTS = [25000,75000,200000];
 const BUILDING_LEVELS = [5,10,15];
 function buildingStage(){ return Math.max(0, Math.min(3, S.buildingLevel || 0)); }
@@ -365,7 +399,7 @@ function characterOption(kind){
 }
 function defaultState(){
   return { money:5000, xp:0, sales:0, rep:0, warehouse:{}, shelves:[{product:null,qty:0},{product:null,qty:0}],
-    warehouseCap:30, expansions:{}, bonusClaimed:false, bonus20Claimed:false, bonus30Claimed:false, buildingLevel:0, secondFloor:false, packages:[], started:false, character:defaultCharacter(),
+    warehouseCap:30, expansions:{}, bonusClaimed:false, bonus20Claimed:false, bonus30Claimed:false, bonus40Claimed:false, wallColor:"creme", floorStyle:"holz", storageRoom:false, adBoost:1, adUntil:0, adName:"", buildingLevel:0, secondFloor:false, packages:[], started:false, character:defaultCharacter(),
     playerName:"", nameChosen:false };
 }
 let S = defaultState();
@@ -381,6 +415,11 @@ function escHtml(t){ return String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<"
 if (!Array.isArray(S.packages)) S.packages = [];
 S.buildingLevel = Math.max(0, Math.min(3, S.buildingLevel || 0));
 S.secondFloor = !!S.secondFloor;
+S.storageRoom = !!S.storageRoom;
+if (!WALL_OPTIONS.some(o=>o.id===S.wallColor)) S.wallColor="creme";
+if (!FLOOR_OPTIONS.some(o=>o.id===S.floorStyle)) S.floorStyle="holz";
+if (typeof S.adUntil!=="number") S.adUntil=0;
+if (typeof S.adBoost!=="number") S.adBoost=1;
 /* Alte Spielstände mit zu vielen Regalen: Überschuss ins Lager, nichts geht verloren */
 while (S.shelves.length > maxShelves()){
   const extra = S.shelves.pop();
@@ -398,6 +437,7 @@ function shelfTotal(){ return S.shelves.reduce((a,s)=>a+s.qty,0); }
 const SHOP_W = 16, SHOP_D = 12;           /* x -8..+8, z -6 Rückwand .. +6 Front */
 const EYE_Y = 1.66;
 let scene, camera, renderer, clock;
+let designWallMeshes=[], designFloorMeshes=[], storageRoomGroup=null;
 let player, shelfGroup, bottleGroup, decorGroup, doorL, doorR, adminDot, lampLights = [], ceilingMesh = null, floor2Group = null, playerFloor = 1;
 let egoParts = null;
 let camYaw = 0, camPitch = -0.04;         /* Spawn Blick -z zu den Regalen */
@@ -428,16 +468,26 @@ function startNextHeroEvent(){
   else if (id === "db"){ dragonTimer = 300; spawnDragonBattle(); }
 }
 let spawnTimer = 3, doorOpen = 0;
+let rushTimer=600, rushActive=0, rushSpawnLeft=0, rushSpawnTimer=0;
 const customers = [];
 const pending = [];
+const CUSTOMER_STYLES=[
+ {jacket:0x111111,jeans:0x2b4a7a,shoes:0x111111,beanie:0x111111},
+ {jacket:0x1f2937,jeans:0x35598c,shoes:0x1a1a1a,beanie:0x7f1d2d},
+ {jacket:0x14532d,jeans:0x2b4a7a,shoes:0x111111,beanie:0x111111},
+ {jacket:0x7f1d2d,jeans:0x1e3a5f,shoes:0x222222,beanie:0x1f2937},
+ {jacket:0x374151,jeans:0x4a6fa5,shoes:0x111111,beanie:0x111111},
+ {jacket:0x111827,jeans:0x2b4a7a,shoes:0xf8fafc,beanie:0x14532d},
+ {jacket:0x4c1d95,jeans:0x35598c,shoes:0x111111,beanie:0x111111},
+ {jacket:0x92400e,jeans:0x2b4a7a,shoes:0x1a1a1a,beanie:0x7c2d12}];
 const CUSTOMER_COLORS = [0xd94f70,0x2e7fd9,0x39b56b,0xf2a03d,0x9b59d0,0x3dc1c9,0xe5e0d8,0x596273,0x7f1d2d,0x0f766e];
 const SKIN = [0xf2c79b,0xd9a066,0xa96b3f,0x7c4a2d,0xffdbb4];
 const HAIR = [0x2b1c10,0x59331a,0x111111,0xb58a4e,0x777777,0xe8c96a];
 const NAMES = ["Mia","Noah","Emma","Liam","Sofia","Elias","Lea","Luca","Nina","Jonas","Alina","Finn","Lara","Tim","Sara","Jan"];
 
 /* Original-Farben */
-const C = { wall:0xf0e6d2, panel:0xe2d3b8, ceil:0xf6efe0, gold:0xc9a227, darkWood:0x4a3220,
-  shelfBack:0x2e2015, board:0x6e4a2f, plaque:0x241a10, plaqueText:0xe8c87a, bordeaux:0x5e1f2a,
+const C = { wall:0xf0e6d2, panel:0xe2d3b8, ceil:0xf6efe0, gold:0xc9a227, darkWood:0x1a120c,
+  shelfBack:0x0d0a08, board:0x2b1d12, plaque:0x241a10, plaqueText:0xe8c87a, bordeaux:0x5e1f2a,
   cream:0xf7f1e3, sky:0xbcd9ea };
 const goldMat = () => new THREE.MeshStandardMaterial({color:C.gold, metalness:0.85, roughness:0.3});
 function mat(color, rough){ return new THREE.MeshStandardMaterial({color, roughness:rough==null?0.75:rough, metalness:0.05}); }
@@ -683,12 +733,13 @@ function buildScene(){
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(SHOP_W, SHOP_D),
     new THREE.MeshStandardMaterial({map:woodTexture(), roughness:0.55}));
   floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+  designFloorMeshes.push(floor);
   const rug = new THREE.Mesh(new THREE.BoxGeometry(6.4,0.03,4.4),
     new THREE.MeshStandardMaterial({map:carpetTexture(), roughness:0.95}));
   rug.position.set(-0.6,0.016,0.4); rug.receiveShadow = true; scene.add(rug);
 
   /* Wände elfenbein + Vertäfelung + Goldleiste */
-  function wall(w,h,d,x,y,z){ const m = box(w,h,d,C.wall,x,y,z); m.castShadow = false; return m; }
+  function wall(w,h,d,x,y,z){ const m = box(w,h,d,C.wall,x,y,z); m.castShadow = false; designWallMeshes.push(m); return m; }
   wall(SHOP_W+0.5, 4.2, 0.24, 0, 2.1, -6.12);
   wall(0.24, 4.2, SHOP_D+0.5, -8.12, 2.1, 0);
   wall(0.24, 4.2, SHOP_D+0.5,  8.12, 2.1, 0);
@@ -729,6 +780,8 @@ function buildScene(){
 
   buildFront();
   buildCounter();
+  buildSelfCheckout();
+  buildNewPosters(scene);
   buildComputer();
   buildStorage();
   buildTable(-0.6, 0.55, true);
@@ -860,6 +913,119 @@ function buildCounter(){
   sign.position.set(4,2.05,3.35); scene.add(sign);
 }
 
+function buildSelfCheckout(){
+  const g=new THREE.Group(); g.position.set(6.75,0,3.8); scene.add(g);
+  box(1.15,1.02,0.8,0x111827,0,0.51,0,g);
+  box(1.25,0.07,0.9,C.gold,0,1.05,0,g);
+  box(0.72,0.52,0.06,0x15181d,0,1.48,-0.12,g);
+  const tex=canvasTex(512,360,gr=>{gr.fillStyle="#0d2b26";gr.fillRect(0,0,512,360);gr.strokeStyle="#7ee8c7";gr.lineWidth=7;gr.strokeRect(14,14,484,332);
+    gr.fillStyle="#7ee8c7";gr.textAlign="center";gr.font="700 62px Georgia,serif";gr.fillText("SELF",256,120);gr.fillText("CHECKOUT",256,195);
+    gr.font="700 44px Georgia,serif";gr.fillText("Selbst zahlen",256,280);});
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(0.66,0.46),new THREE.MeshBasicMaterial({map:tex}));
+  scr.position.set(0,1.48,-0.08); g.add(scr);
+  box(0.24,0.34,0.16,0x222831,0.38,1.26,0.22,g);
+  box(0.18,0.14,0.02,0x7ee8c7,0.38,1.36,0.31,g);
+  box(0.55,0.08,0.38,0x374151,-0.18,1.12,0.18,g); /* Scannerfläche */
+  const sign=makePlaque("SELF-CHECKOUT",1.55,0.36,"#0d2b26","#7ee8c7");
+  sign.position.set(6.75,2.15,3.35); scene.add(sign);
+}
+function posterTexture(title,sub,bg,accent,bottle){
+  return canvasTex(384,512,gr=>{
+    const grad=gr.createLinearGradient(0,0,384,512); grad.addColorStop(0,bg); grad.addColorStop(1,"#111827");
+    gr.fillStyle=grad; gr.fillRect(0,0,384,512);
+    gr.strokeStyle=accent; gr.lineWidth=8; gr.strokeRect(16,16,352,480);
+    gr.fillStyle="rgba(255,255,255,.16)"; for(let i=0;i<28;i++){gr.beginPath();gr.arc(30+Math.random()*324,30+Math.random()*452,2.5,0,7);gr.fill();}
+    gr.fillStyle=bottle; gr.fillRect(142,132,100,178);
+    gr.fillStyle="rgba(255,255,255,.28)"; gr.fillRect(158,145,20,152);
+    gr.fillStyle=accent; gr.fillRect(166,92,52,42); gr.fillRect(150,72,84,24);
+    gr.fillStyle="#f7f1e3"; gr.fillRect(158,205,68,72);
+    gr.fillStyle="#111827"; gr.textAlign="center"; gr.font="700 30px Georgia,serif"; gr.fillText("LSD",192,248);
+    gr.fillStyle="#ffffff"; let size=54; gr.font="700 "+size+"px Georgia,serif";
+    while(gr.measureText(title).width>330&&size>28){size-=4;gr.font="700 "+size+"px Georgia,serif";}
+    gr.fillText(title,192,392);
+    gr.fillStyle=accent; gr.font="italic 30px Georgia,serif"; gr.fillText(sub,192,442);
+  });
+}
+function buildNewPosters(parent){
+  const posters=[
+    ["NEU!","Jetzt entdecken","#7c2d12","#f5c542","#dc2626",7.93,-4.6,-Math.PI/2],
+    ["SALE","Bis -50%","#7f1d2d","#fda4af","#f472b6",7.93,1.9,-Math.PI/2],
+    ["LUXUS","Eau de Parfum","#111827","#e8c87a","#1c2f5e",-7.93,-4.7,Math.PI/2],
+    ["FRISCH","Citrus & Ocean","#0f766e","#99f6e4","#22d3ee",-7.93,5.15,Math.PI/2],
+    ["GOLD","Limited Edition","#713f12","#fde68a","#f59e0b",5.9,5.93,Math.PI],
+    ["ROSE","Neuer Duft","#831843","#fbcfe8","#ec4899",-6.6,5.93,Math.PI]
+  ];
+  posters.forEach(p=>{
+    const g=new THREE.Group(); g.position.set(p[5],2.18,p[6]); g.rotation.y=p[7];
+    box(0.98,1.32,0.06,C.gold,0,0,-0.02,g);
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(0.9,1.24),new THREE.MeshBasicMaterial({map:posterTexture(p[0],p[1],p[2],p[3],p[4])}));
+    m.position.z=0.03; g.add(m); (parent||scene).add(g);
+  });
+}
+function buildStorageRoom(){
+  if(!scene) return;
+  if(storageRoomGroup) scene.remove(storageRoomGroup);
+  storageRoomGroup=new THREE.Group(); scene.add(storageRoomGroup);
+  if(!S.storageRoom) return;
+  const g=storageRoomGroup;
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(6,9),new THREE.MeshStandardMaterial({color:0x6b7280,roughness:.9}));
+  fl.rotation.x=-Math.PI/2; fl.position.set(-11.2,0.01,-1); fl.receiveShadow=true; g.add(fl); designFloorMeshes.push(fl);
+  designWallMeshes.push(box(0.25,4.2,9,C.wall,-14.2,2.1,-1,g));
+  designWallMeshes.push(box(6,4.2,0.25,C.wall,-11.2,2.1,-5.6,g));
+  designWallMeshes.push(box(6,4.2,0.25,C.wall,-11.2,2.1,3.6,g));
+  box(6,0.18,9,C.ceil,-11.2,4.3,-1,g);
+  const sign=makePlaque("🏭 LAGERRAUM",2.6,0.55); sign.position.set(-11.2,3.35,-5.42); g.add(sign);
+  /* grosse schwarze Holzregale mit Kartons + Flaschen */
+  [-4.2,-1.2,1.8].forEach(z=>{
+    const r=new THREE.Group(); r.position.set(-13.55,0,z); r.rotation.y=Math.PI/2; g.add(r);
+    box(2.7,2.8,0.08,0x0d0a08,0,1.4,-0.28,r);
+    [-1.3,1.3].forEach(x=>box(0.1,2.8,0.62,0x1a120c,x,1.4,0,r));
+    [0.45,1.15,1.85,2.55].forEach(y=>{box(2.6,0.07,0.58,0x2b1d12,0,y,0,r);box(2.6,0.035,0.03,C.gold,0,y+0.02,0.3,r);});
+    for(let i=0;i<9;i++){
+      const x=-0.95+(i%3)*0.95,y=0.72+Math.floor(i/3)*0.7;
+      if(i%3===2){const b=makeBottle(DECOR_BOTTLES[i%4],1.05);b.position.set(x,y-0.24,0);r.add(b);}
+      else{box(0.62,0.46,0.46,0xb98d5e,x,y,0,r);box(0.63,0.07,0.2,0xe8dcc4,x,y+0.24,0,r);}
+    }
+  });
+  for(let i=0;i<8;i++) box(0.7,0.55,0.7,i%2?0xb07a45:0x9a6a3a,-10.6+(i%4)*0.85,0.28+(i>3?0.58:0),2.65,g);
+  applyDesign();
+}
+function floorMaterial(style){
+  if(style==="marmor"||style==="marmorschwarz"||style==="fliesen"||style==="teppichrot"){
+    const dark=style==="marmorschwarz";
+    const t=canvasTex(512,512,gr=>{
+      gr.fillStyle=style==="teppichrot"?"#7f1d2d":dark?"#111827":style==="fliesen"?"#9ca3af":"#f8fafc";gr.fillRect(0,0,512,512);
+      if(style==="teppichrot"){gr.strokeStyle="#c9a227";gr.lineWidth=5;for(let i=0;i<8;i++){gr.strokeRect(20+i*8,20+i*8,472-i*16,472-i*16);}}
+      else{gr.strokeStyle=dark?"#374151":"#cbd5e1";gr.lineWidth=4;for(let i=0;i<=4;i++){gr.beginPath();gr.moveTo(i*128,0);gr.lineTo(i*128,512);gr.stroke();gr.beginPath();gr.moveTo(0,i*128);gr.lineTo(512,i*128);gr.stroke();}
+        gr.strokeStyle=dark?"rgba(255,215,0,.35)":"rgba(148,163,184,.55)";for(let i=0;i<22;i++){gr.beginPath();gr.moveTo(Math.random()*512,Math.random()*512);gr.lineTo(Math.random()*512,Math.random()*512);gr.stroke();}}
+    }); t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,3);
+    return new THREE.MeshStandardMaterial({map:t,roughness:style==="teppichrot"?0.95:0.3});
+  }
+  const m=new THREE.MeshStandardMaterial({map:woodTexture(),roughness:0.55});
+  if(style==="holzschwarz")m.color.setHex(0x2a211c);
+  if(style==="holzdunkel")m.color.setHex(0x6e4a2f);
+  return m;
+}
+function applyDesign(){
+  const wall=WALL_OPTIONS.find(o=>o.id===S.wallColor)||WALL_OPTIONS[0];
+  designWallMeshes.forEach(m=>{if(m.material&&m.material.color)m.material=m.material.clone(),m.material.color.setHex(wall.color);});
+  const fm=floorMaterial(S.floorStyle);
+  designFloorMeshes.forEach(m=>{m.material=fm;});
+}
+function setDesign(kind,id){
+  if(kind==="wall"&&WALL_OPTIONS.some(o=>o.id===id))S.wallColor=id;
+  if(kind==="floor"&&FLOOR_OPTIONS.some(o=>o.id===id))S.floorStyle=id;
+  applyDesign(); save(); renderPanel(); toast("🎨 Design gespeichert!");
+}
+function buyAd(id){
+  const ad=ADS.find(a=>a.id===id); if(!ad)return;
+  if(S.money<ad.price){toast("Nicht genug Geld für Werbung!");return;}
+  S.money-=ad.price; S.adBoost=ad.boost; S.adName=ad.name;
+  S.adUntil=Date.now()+ad.minutes*60000;
+  toast("📣 "+ad.name+" läuft! "+ad.boost+"× Kunden für "+ad.minutes+" Minuten.");
+  save(); updateHud(); renderPanel();
+}
+function activeAdBoost(){return Date.now()<S.adUntil?S.adBoost:1;}
 function buildComputer(){
   const g = new THREE.Group(); g.position.set(7.15,0,0); g.rotation.y = -Math.PI/2; scene.add(g);
   box(1.9,0.08,0.75,C.darkWood,0,0.78,0,g);
@@ -968,8 +1134,8 @@ function buildBuildingAnnex(){
   const st = buildingStage(); if (!st) return;
   const w = st*3.1, x0 = 8, xc = x0 + w/2;
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(w,12), new THREE.MeshStandardMaterial({color:0x96683f,roughness:.55}));
-  floor.rotation.x = -Math.PI/2; floor.position.set(xc,0.005,0); floor.receiveShadow = true; annexGroup.add(floor);
-  box(w,4.2,0.3,0xf0e6d2,xc,2.1,-6,annexGroup);
+  floor.rotation.x = -Math.PI/2; floor.position.set(xc,0.005,0); floor.receiveShadow = true; annexGroup.add(floor); designFloorMeshes.push(floor);
+  designWallMeshes.push(box(w,4.2,0.3,0xf0e6d2,xc,2.1,-6,annexGroup));
   box(w,0.25,12,0xf6efe0,xc,4.32,0,annexGroup);
   box(0.3,4.2,12,0xe2d3b8,x0+w,2.1,0,annexGroup);
   box(w,1.1,0.3,0xf0e6d2,xc,3.65,6,annexGroup);
@@ -1033,9 +1199,9 @@ function buildSecondFloor(){
   /* Boden der 2. Etage (mit Treppenöffnung links), Wände, Dach */
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(SHOP_W, SHOP_D),
     new THREE.MeshStandardMaterial({map:woodTexture(), roughness:0.55}));
-  fl.rotation.x = -Math.PI/2; fl.position.set(0,Y,0); fl.receiveShadow = true; floor2Group.add(fl);
+  fl.rotation.x = -Math.PI/2; fl.position.set(0,Y,0); fl.receiveShadow = true; floor2Group.add(fl); designFloorMeshes.push(fl);
   box(SHOP_W+0.5,0.18,SHOP_D+0.5,C.darkWood,0,Y-0.1,0,floor2Group);
-  box(SHOP_W+0.5,4.2,0.24,C.wall,0,Y+2.1,-6.12,floor2Group);
+  designWallMeshes.push(box(SHOP_W+0.5,4.2,0.24,C.wall,0,Y+2.1,-6.12,floor2Group));
   box(0.24,4.2,SHOP_D+0.5,C.wall,-8.12,Y+2.1,0,floor2Group);
   box(0.24,4.2,SHOP_D+0.5,C.wall,8.12,Y+2.1,0,floor2Group);
   box(SHOP_W+0.5,4.2,0.24,C.wall,0,Y+2.1,6.12,floor2Group);
@@ -1199,6 +1365,9 @@ function makePerson(o){
     if (o.shorts){
       capsule(0.105,0.3,o.pants,0,-0.2,0,leg);
       capsule(0.085,0.34,o.skin,0,-0.58,0,leg);
+    } else if (o.baggy) {
+      capsule(0.145,0.6,o.pants,0,-0.4,0,leg);
+      cyl(0.16,0.17,0.16,o.pants,0,-0.72,0,leg,14);
     } else {
       capsule(0.1,0.62,o.pants,0,-0.4,0,leg);
       box(0.035,0.66,0.035,0xf7f1e3,(idx?0.1:-0.1),-0.4,0,leg);   /* weisser Streifen */
@@ -1212,6 +1381,13 @@ function makePerson(o){
   /* Rumpf verjüngt */
   const torso = cyl(0.27,0.21,0.66,o.top,0,1.24,0,g,18); torso.scale.z = 0.74;
   if (o.chest){ const ch = cyl(0.285,0.25,0.42,o.chest,0,1.38,0,g,18); ch.scale.z = 0.76; }
+  if (o.hoodie){
+    box(0.2,0.58,0.035,0xf8fafc,0,1.24,0.205,g);              /* weisses Shirt */
+    [-0.13,0.13].forEach(x=>{const side=box(0.16,0.62,0.04,o.top,x,1.24,0.2,g);side.rotation.z=x<0?0.06:-0.06;});
+    box(0.025,0.6,0.045,0xc0c6ce,0,1.24,0.225,g);              /* Reissverschluss */
+    [-0.17,0.17].forEach(x=>box(0.15,0.13,0.04,o.top,x,0.98,0.19,g)); /* Hoodie-Taschen */
+    const hood=sph(0.21,o.top,0,1.58,-0.16,g); hood.scale.set(1.05,0.85,0.75); /* Kapuze hinten */
+  }
   if (o.cape){ const cape = box(0.54,1.15,0.05,o.cape,0,1.02,-0.26,g); cape.rotation.x = 0.1; }
   if (o.coat){
     const coatSkirt = cyl(0.3,0.36,0.72,o.top,0,0.72,0,g,18); coatSkirt.scale.z = 0.78;
@@ -1343,6 +1519,12 @@ function makePerson(o){
     box(0.16,0.035,0.03,0x1c1a18,0,-0.062,0.16,head);          /* Schnurrbart */
     cyl(0.085,0.095,0.16,0x3a3f47,0,-0.24,0,head,14);          /* Hals-Tattoo */
   }
+  if(o.sunglasses){box(0.3,0.075,0.035,0x0a0a0a,0,0.04,0.155,head);[-0.075,0.075].forEach(x=>box(0.11,0.085,0.04,0x111827,x,0.04,0.16,head));}
+  if(o.beanie){const bn=new THREE.Mesh(new THREE.SphereGeometry(0.185,20,12,0,Math.PI*2,0,Math.PI*0.52),mat(o.beanie,0.95));bn.position.y=0.045;head.add(bn);
+    cyl(0.19,0.19,0.07,o.beanie,0,0.1,0,head,20);box(0.16,0.045,0.02,0xf8fafc,0,0.1,0.185,head);}
+  if(o.glasses){[-0.065,0.065].forEach(x=>{const ring=new THREE.Mesh(new THREE.TorusGeometry(0.045,0.008,8,20),mat(0x111827));ring.position.set(x,0.035,0.165);head.add(ring);});box(0.05,0.012,0.012,0x111827,0,0.04,0.165,head);}
+  if(o.hat){const brim=cyl(0.24,0.24,0.025,o.hat,0,0.16,0,head,22);cyl(0.15,0.17,0.16,o.hat,0,0.24,0,head,22);}
+  if(o.bag){box(0.3,0.38,0.12,o.bag,0.43,0.95,0.05,g);const strap=box(0.045,0.75,0.03,0x111827,0.28,1.28,0.16,g);strap.rotation.z=0.45;}
   g.add(head);
   if (o.name) g.add(nameSprite(o.name));
   if (o.scale) g.scale.setScalar(o.scale);
@@ -1407,13 +1589,14 @@ function addXp(amount){
     if (after >= 10 && !S.bonusClaimed) document.getElementById("bonusBtn").classList.remove("hidden");
     if (after >= 20 && !S.bonus20Claimed) document.getElementById("bonus20Btn").classList.remove("hidden");
     if (after >= 30 && !S.bonus30Claimed) document.getElementById("bonus30Btn").classList.remove("hidden");
+    if (after >= 40 && !S.bonus40Claimed) document.getElementById("bonus40Btn").classList.remove("hidden");
   }
 }
 function fmtCountdown(sec){
   const s = Math.max(0, Math.ceil(sec));
   return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
 }
-let kdShown = "", thShown = "", smShown = "", kgShown = "", dbShown = "";
+let kdShown = "", thShown = "", smShown = "", kgShown = "", dbShown = "", rhShown="";
 function updateEventTimers(){
   const kd = heroActive ? "jetzt" : (eventQueue.includes("kd") ? "wartet" : fmtCountdown(heroTimer));
   if (kd !== kdShown){
@@ -1439,6 +1622,8 @@ function updateEventTimers(){
     document.getElementById("kgTime").textContent = kg;
     document.getElementById("kgTimer").classList.toggle("soon", koljaActive || koljaTimer <= 10);
   }
+  const rh = rushActive>0 ? "jetzt" : fmtCountdown(rushTimer);
+  if(rh!==rhShown){rhShown=rh;document.getElementById("rhTime").textContent=rh;document.getElementById("rhTimer").classList.toggle("soon",rushActive>0||rushTimer<=30);}
   const db = dragonActive ? "jetzt" : (eventQueue.includes("db") ? "wartet" : fmtCountdown(dragonTimer));
   if (db !== dbShown){
     dbShown = db;
@@ -1462,22 +1647,25 @@ function updateHud(){
     goal.textContent = "🎯 Ziel: Bestelle Parfüms am Computer (Bestellen), dann Regale füllen (Lager).";
   else if (shelfTotal() === 0)
     goal.textContent = "🎯 Ziel: Fülle die Regale im Lager, damit Kunden kaufen können.";
-  else if (lvl < 30)
-    goal.textContent = "🎯 Noch " + (next - S.xp).toLocaleString("de-CH") + " XP bis Level " + (lvl+1) + " · Regalbestand: " + shelfTotal() + (lvl >= 29 ? " · Ab Level 30: 2. Etage bauen!" : "");
+  else if (lvl < 40)
+    goal.textContent = "🎯 Noch " + (next - S.xp).toLocaleString("de-CH") + " XP bis Level " + (lvl+1) + " · Regalbestand: " + shelfTotal() + (lvl === 29 ? " · Ab Level 30: 2. Etage!" : lvl >= 39 ? " · Ab Level 40: Lagerraum!" : "");
   else
-    goal.textContent = "👑 Level 30! " + (S.secondFloor ? "2. Etage gebaut – grösstes Parfüm-Imperium!" : "Jetzt im Ausbau die 2. Etage bauen!") + " Regalbestand: " + shelfTotal();
+    goal.textContent = "💎 Level 40! " + (S.storageRoom ? "Lagerraum gebaut – grösstes Parfüm-Imperium!" : "Jetzt im Ausbau den Lagerraum kaufen!") + " Regalbestand: " + shelfTotal();
   if (lvl >= 10 && !S.bonusClaimed) document.getElementById("bonusBtn").classList.remove("hidden");
   else document.getElementById("bonusBtn").classList.add("hidden");
   if (lvl >= 20 && !S.bonus20Claimed) document.getElementById("bonus20Btn").classList.remove("hidden");
   else document.getElementById("bonus20Btn").classList.add("hidden");
   if (lvl >= 30 && !S.bonus30Claimed) document.getElementById("bonus30Btn").classList.remove("hidden");
   else document.getElementById("bonus30Btn").classList.add("hidden");
+  if (lvl >= 40 && !S.bonus40Claimed) document.getElementById("bonus40Btn").classList.remove("hidden");
+  else document.getElementById("bonus40Btn").classList.add("hidden");
   updateFloorBtn();
-  const waiting = customers.find(c => c.state === "wait");
+  const waitingList = customers.filter(c => c.state === "wait" && !c.paid && c.total>0);
+  const waiting = waitingList[0];
   const cash = document.getElementById("cashBtn");
   if (waiting && !S.expansions.employee){
     cash.disabled = false;
-    cash.textContent = "💵 Kassieren · " + fmt(waiting.total);
+    cash.textContent = "💵 Kassieren · " + fmt(waiting.total) + (waitingList.length>1?" ("+waitingList.length+" Kunden)":"");
   } else {
     cash.disabled = true;
     cash.textContent = S.expansions.employee ? "🧑‍💼 Mitarbeiter kassiert" : "💵 Kassieren";
@@ -1519,21 +1707,22 @@ function fillShelves(){
 function randomCustomerLook(){
   const dress = Math.random() < 0.42;
   const styles = ["taper","taper","bun","long","cap","bald"];
+  const style=CUSTOMER_STYLES[Math.floor(Math.random()*CUSTOMER_STYLES.length)];
   return {
     skin: SKIN[Math.floor(Math.random()*SKIN.length)],
     hair: HAIR[Math.floor(Math.random()*HAIR.length)],
-    top: CUSTOMER_COLORS[Math.floor(Math.random()*CUSTOMER_COLORS.length)],
-    pants: CUSTOMER_COLORS[Math.floor(Math.random()*CUSTOMER_COLORS.length)],
-    capColor: CUSTOMER_COLORS[Math.floor(Math.random()*CUSTOMER_COLORS.length)],
-    dress, shorts: !dress && Math.random() < 0.30,
-    hairStyle: dress && Math.random() < 0.6 ? (Math.random() < 0.5 ? "long" : "bun")
-      : styles[Math.floor(Math.random()*styles.length)],
+    top: style.jacket, chest: 0xf8fafc, sleeve: style.jacket, shoes: style.shoes,
+    hoodie:true, baggy:true, sunglasses:true, beanie: style.beanie,
+    pants: style.jeans, capColor: style.beanie,
+    dress:false, shorts:false, scale:0.96+Math.random()*0.1,
+    hairStyle: "bald",
     name: NAMES[Math.floor(Math.random()*NAMES.length)]
   };
 }
-function spawnCustomer(){
+function spawnCustomer(force){
   const stocked = S.shelves.map((s,i) => ({s,i})).filter(x => x.s.qty > 0);
-  if (!stocked.length) return;
+  if (!stocked.length && !force) return;
+  if (!stocked.length) stocked.push({s:S.shelves[0]||{product:null,qty:0},i:0});
   const pick = stocked[Math.floor(Math.random()*stocked.length)];
   const parts = makePerson(randomCustomerLook());
   parts.group.position.set(-4.5 + (Math.random()*1.4-0.7), 0, 10.5);
@@ -1558,21 +1747,34 @@ function customerBuy(c){
   c.basket = take;
   c.total = take * prod(c.productId).sell;
   refreshBottles(); save(); updateHud();
-  const queueIdx = customers.filter(x => x.state === "wait" || x.state === "counter").length;
-  const qx = 4.7 - Math.min(queueIdx,3) * 0.95;
-  c.state = "counter";
-  c.path = [[c.parts.group.position.x, -2.9],[1.7,-0.1],[2.9,2.6],[qx,4.95]];
-  c.pathIdx = 0;
+  const normalQueue = customers.filter(x => x!==c && (x.state === "wait" || x.state === "counter")).length;
+  const selfQueue = customers.filter(x => x!==c && (x.state === "selfWait" || x.state === "selfCounter")).length;
+  c.selfCheckout = selfQueue < 3 && (normalQueue >= 1 || Math.random() < 0.45);
+  if(c.selfCheckout){
+    const qx = 6.75 - Math.min(selfQueue,2) * 0.0;
+    const qz = 4.95 + Math.min(selfQueue,2) * 0.75;
+    c.state = "selfCounter";
+    c.path = [[c.parts.group.position.x, -2.9],[2.4,0.2],[5.2,2.7],[qx,Math.min(qz,5.35)]];
+  } else {
+    const qx = 4.55 - Math.min(normalQueue,3) * 0.9;
+    c.state = "counter";
+    c.path = [[c.parts.group.position.x, -2.9],[1.7,-0.1],[2.9,2.6],[qx,4.95]];
+  }
+  c.pathIdx = 0; c.paid=false; c.stateTime=0;
 }
-function cashUp(c){
+function cashUp(c,self){
+  if(!c || c.paid || !(c.total>0)) return false;
+  if(c.state!=="wait" && c.state!=="selfWait") return false;
+  c.paid=true;
   S.money += c.total;
   S.sales += 1;
   S.rep += 1;
   addXp(1000);
-  toast("💵 Verkauf! +" + fmt(c.total) + " · +1'000 XP" + (c.basket > 1 ? " (" + c.basket + " Parfüms)" : ""));
+  toast((self?"🧾 Self-Checkout! +":"💵 Verkauf! +") + fmt(c.total) + " · +1'000 XP" + (c.basket > 1 ? " (" + c.basket + " Parfüms)" : ""));
   c.state = "leave";
   c.path = leavePath(c.parts.group.position.x, c.parts.group.position.z); c.pathIdx = 0;
   save(); updateHud();
+  return true;
 }
 function updateCustomers(dt){
   for (let i = customers.length-1; i >= 0; i--){
@@ -1586,12 +1788,15 @@ function updateCustomers(dt){
       animatePerson(c.parts,false,dt);
       c.waitTime -= dt;
       if (c.waitTime <= 0) customerBuy(c);
-    } else if (c.state === "counter"){
-      if (followPath(c, dt)){ g.rotation.y = Math.PI; c.state = "wait"; c.waitTime = 0; updateHud(); }
-    } else if (c.state === "wait"){
+    } else if (c.state === "counter" || c.state === "selfCounter"){
+      c.stateTime=(c.stateTime||0)+dt;
+      if (followPath(c, dt) || c.stateTime>25){ g.rotation.y = Math.PI; c.state = c.state==="selfCounter"?"selfWait":"wait"; c.waitTime = 0; updateHud(); }
+    } else if (c.state === "wait" || c.state === "selfWait"){
       animatePerson(c.parts,false,dt);
       c.waitTime += dt;
-      if (S.expansions.employee && c.waitTime > 1.6) cashUp(c);
+      if (c.state==="selfWait" && c.waitTime > 2.4) cashUp(c,true);
+      else if (S.expansions.employee && c.waitTime > 1.6) cashUp(c);
+      else if (c.state==="wait" && c.waitTime > 90) cashUp(c); /* Notfall: nie ewig hängen */
     } else if (c.state === "leave"){
       if (followPath(c, dt)){ scene.remove(g); customers.splice(i,1); updateHud(); }
     }
@@ -2062,6 +2267,7 @@ function renderPanel(){
       const owned = !!S.expansions[x.id];
       let price = x.price, maxed = (x.id === "shelf" && S.shelves.length >= maxShelves()), lock = "";
       if (x.id === "floor2" && lvl < 30) lock = "🔒 Level 30";
+      if (x.id === "storageroom" && lvl < 40) lock = "🔒 Level 40";
       if (x.id === "building"){
         const st = buildingStage();
         maxed = st >= 3; price = BUILDING_COSTS[Math.min(2,st)];
@@ -2088,6 +2294,21 @@ function renderPanel(){
         <button class="btn gold" style="flex:1" ${inWarehouse<1?"disabled":""} onclick="packPackages(999)">📦 Alle verpacken</button>
       </div>
       <button class="btn gold" style="width:100%;font-size:1.05rem" ${S.packages.length<1?"disabled":""} onclick="shipPackages()">🚚 Alle Pakete versenden (${fmt(packValue)})</button>`;
+  } else if (openPanel === "design"){
+    html = `<div class="closeRow"><h2>🎨 Design</h2><button class="btn small" onclick="closePanel()">✕</button></div>
+      <p class="sub">Wähle Wandfarbe und Boden. Wird gespeichert.</p>
+      <div class="name">Wandfarbe</div><div class="optGrid">` +
+      WALL_OPTIONS.map(o=>`<button class="optBtn ${S.wallColor===o.id?"selected":""}" onclick="setDesign('wall','${o.id}')"><span class="sw" style="background:${hex(o.color)}"></span>${o.name}</button>`).join("") +
+      `</div><div class="name">Boden</div><div class="optGrid">` +
+      FLOOR_OPTIONS.map(o=>`<button class="optBtn ${S.floorStyle===o.id?"selected":""}" onclick="setDesign('floor','${o.id}')">${o.name}</button>`).join("") +
+      `</div><p class="sub">Regale sind jetzt Holz-schwarz. Neue Poster hängen an den Wänden.</p>`;
+  } else if (openPanel === "ads"){
+    const left = Math.max(0, Math.ceil((S.adUntil-Date.now())/1000));
+    html = `<div class="closeRow"><h2>📣 Werbung kaufen</h2><button class="btn small" onclick="closePanel()">✕</button></div>
+      <p class="sub">Geld: <b>${fmt(S.money)}</b>${left>0 ? " · Aktiv: <b>"+S.adName+"</b> noch "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0")+" Min · "+S.adBoost+"× Kunden" : " · Keine Werbung aktiv"}</p>` +
+      ADS.map(a=>`<div class="row"><div class="grow"><div class="name">${a.name}</div><div class="meta">${a.desc}</div></div>
+        <button class="btn small gold" ${S.money<a.price?"disabled":""} onclick="buyAd('${a.id}')">${fmt(a.price)}</button></div>`).join("") +
+      `<p class="sub">🔥 Ausserdem: Alle 10 Minuten ist Rush Hour – dann ist der Laden sehr voll!</p>`;
   } else if (openPanel === "character"){
     html = characterHtml();
   } else if (openPanel === "help"){
@@ -2097,7 +2318,7 @@ function renderPanel(){
       🖥️ <b>Bestellen:</b> Parfüms kaufen, Lieferung kommt ins Lager.<br>
       📦 <b>Lager:</b> „Alle Regale füllen“ drücken, damit Kunden kaufen können.<br>
       💵 <b>Kassieren:</b> Wenn ein Kunde an der Kasse wartet. Manche kaufen 1, manche 3–4 Parfüms. Pro Verkauf +1'000 XP.<br>
-      ⭐ <b>Level 1–30:</b> Jedes Level schaltet teurere Parfüms frei, bis CHF 1'600'000 auf Level 30. Boni: Level 10 CHF 100'000, Level 20 CHF 250'000, Level 30 CHF 1'000'000.<br>🏢 <b>Gebäude:</b> Im Ausbau kannst du das Gebäude 3× vergrössern (ab Level 5/10/15), dann passen mehr Regale rein.<br>🏬 <b>Zweite Etage:</b> Ab Level 30 im Ausbau für CHF 3'000'000 bauen – oben passen +6 Regale hin. Mit dem ⬆️-Button links gehst du die Treppe hoch und wieder runter. Kunden und Helden kaufen auch die Regale oben leer.<br>📦 <b>Pakete verpacken:</b> Im Pakete-Menü Parfüms aus dem Lager verpacken und versenden = Geld + 1'000 XP pro Paket.<br>
+      ⭐ <b>Level 1–40:</b> Jedes Level schaltet teurere Parfüms frei, bis CHF 4'800'000 auf Level 40. Boni: Level 10 CHF 100'000, Level 20 CHF 250'000, Level 30 CHF 1'000'000, Level 40 CHF 2'500'000.<br>🎨 <b>Design:</b> Wandfarbe und Boden im Design-Menü wählen.<br>📣 <b>Werbung:</b> Plakat, Radio, Social Media oder TV kaufen = mehr Kunden.<br>🔥 <b>Rush Hour:</b> Alle 10 Minuten ist der Laden sehr voll.<br>🧾 <b>Self-Checkout:</b> Viele Kunden zahlen selbst an der Selbstkasse rechts.<br>🏭 <b>Lagerraum:</b> Ab Level 40 im Ausbau kaufen, +500 Lagerplätze.<br>🏢 <b>Gebäude:</b> Im Ausbau kannst du das Gebäude 3× vergrössern (ab Level 5/10/15), dann passen mehr Regale rein.<br>🏬 <b>Zweite Etage:</b> Ab Level 30 im Ausbau für CHF 3'000'000 bauen – oben passen +6 Regale hin. Mit dem ⬆️-Button links gehst du die Treppe hoch und wieder runter. Kunden und Helden kaufen auch die Regale oben leer.<br>📦 <b>Pakete verpacken:</b> Im Pakete-Menü Parfüms aus dem Lager verpacken und versenden = Geld + 1'000 XP pro Paket.<br>
       🦸 <b>Spezial-Event:</b> Alle 2 Minuten kommen Kid Danger und Captain Man und kaufen ein halbes Regal!<br>
       ⚡ <b>Spezial-Event:</b> Alle 3 Minuten kommen The Thundermans und kaufen ein halbes Regal!<br>
       🕷️ <b>Spezial-Event:</b> Jede Minute kommt Spider-Man und kauft ein halbes Regal!<br>
@@ -2170,6 +2391,13 @@ function buyExpansion(id){
     toast("🏢 Gebäude vergrössert! Stufe " + S.buildingLevel + " – jetzt passen " + maxShelves() + " Regale rein!");
     save(); updateHud(); renderPanel(); return;
   }
+  if (id === "storageroom"){
+    if (S.storageRoom || levelOf(S.xp) < 40 || S.money < x.price) return;
+    S.money -= x.price; S.storageRoom = true; S.expansions.storageroom = true; S.warehouseCap += 500;
+    buildStorageRoom();
+    toast("🏭 Grosser Lagerraum gebaut! +500 Lagerplätze. Er ist links im Laden.");
+    save(); updateHud(); renderPanel(); return;
+  }
   if (id === "floor2"){
     if (S.secondFloor || levelOf(S.xp) < 30 || S.money < x.price) return;
     S.money -= x.price; S.secondFloor = true; S.expansions.floor2 = true;
@@ -2208,7 +2436,7 @@ function resetSave(){
   eventQueue.length = 0;
   heroTimer = 90; thunderTimer = 135; spiderTimer = 45; koljaTimer = 155; dragonTimer = 240; spawnTimer = 3;
   playerFloor = 1; if (player) player.position.set(0,0,1.8);
-  buildShelves(); buildExpansionDecor(); buildBuildingAnnex(); buildSecondFloor(); refreshPackages();
+  buildShelves(); buildExpansionDecor(); buildBuildingAnnex(); buildSecondFloor(); buildStorageRoom(); refreshPackages(); applyDesign(); rushTimer=600; rushActive=0; rushSpawnLeft=0;
   lampLights.forEach(l => l.intensity = 0.55);
   applyCharacter();
   save(); updateHud(); updateEventTimers(); closePanel();
@@ -2239,8 +2467,8 @@ function adminHtml(){
     <div class="row"><div class="grow"><div class="name">XP geben</div></div>
       <button class="btn small" onclick="adminGive('xp',5000)">+5'000</button>
       <button class="btn small" onclick="adminGive('xp',50000)">+50'000</button></div>
-    <div class="row"><div class="grow"><div class="name">Level setzen (1–20)</div></div>
-      <input type="number" id="adminLevel" min="1" max="30" value="${levelOf(S.xp)}" style="width:80px;margin:0">
+    <div class="row"><div class="grow"><div class="name">Level setzen (1–40)</div></div>
+      <input type="number" id="adminLevel" min="1" max="40" value="${levelOf(S.xp)}" style="width:80px;margin:0">
       <button class="btn small gold" onclick="adminSetLevel()">OK</button></div>
     <button class="btn" style="width:100%" onclick="adminUnlocked=false;closePanel()">Admin abmelden</button>`;
 }
@@ -2270,7 +2498,7 @@ function adminGive(kind, amount){
 }
 function adminSetLevel(){
   if (!adminUnlocked) return;
-  const lvl = Math.max(1, Math.min(30, parseInt(document.getElementById("adminLevel").value, 10) || 1));
+  const lvl = Math.max(1, Math.min(40, parseInt(document.getElementById("adminLevel").value, 10) || 1));
   S.xp = LEVEL_XP[lvl-1];
   if (lvl >= 10 && !S.bonusClaimed) document.getElementById("bonusBtn").classList.remove("hidden");
   save(); updateHud(); renderPanel();
@@ -2322,8 +2550,8 @@ document.getElementById("panelWrap").addEventListener("click", e => {
   if (e.target.id === "panelWrap") closePanel();
 });
 document.getElementById("cashBtn").addEventListener("click", () => {
-  const waiting = customers.find(c => c.state === "wait");
-  if (waiting) cashUp(waiting);
+  const waiting = customers.find(c => c.state === "wait" && !c.paid && c.total>0);
+  if (waiting) cashUp(waiting); else updateHud();
 });
 document.getElementById("goldDot").addEventListener("click", () => showPanel("admin"));
 document.getElementById("bonus20Btn").addEventListener("click", () => {
@@ -2338,6 +2566,13 @@ document.getElementById("bonus30Btn").addEventListener("click", () => {
   if (levelOf(S.xp) >= 30 && !S.bonus30Claimed){
     S.bonus30Claimed = true; S.money += 1000000;
     toast("👑 Level-30-Bonus: +CHF 1'000'000!");
+    save(); updateHud();
+  }
+});
+document.getElementById("bonus40Btn").addEventListener("click", () => {
+  if (levelOf(S.xp) >= 40 && !S.bonus40Claimed){
+    S.bonus40Claimed = true; S.money += 2500000;
+    toast("💎 Level-40-Bonus: +CHF 2'500'000!");
     save(); updateHud();
   }
 });
@@ -2444,7 +2679,7 @@ function updatePlayer(dt){
   const mv = computeMove(ix, iz, camYaw);
   if (mv.moving){
     const speed = 4.6;
-    player.position.x = Math.max(-7.35, Math.min(7.35 + buildingStage()*3.1, player.position.x + mv.x*speed*dt));
+    player.position.x = Math.max(S.storageRoom && player.position.z>-5 && player.position.z<3.2 ? -13.6 : -7.35, Math.min(7.35 + buildingStage()*3.1, player.position.x + mv.x*speed*dt));
     player.position.z = Math.max(-5.0, Math.min(5.45, player.position.z + mv.z*speed*dt));
   }
 }
@@ -2558,12 +2793,24 @@ function loop(){
         if (openPanel === "storage" || openPanel === "order") renderPanel();
       }
     }
+    rushTimer -= dt;
+    if(rushTimer<=0 && rushActive<=0){
+      rushTimer=600; rushActive=60; rushSpawnLeft=14; rushSpawnTimer=0;
+      const b=document.getElementById("rushBanner"); b.classList.remove("hidden");
+      setTimeout(()=>b.classList.add("hidden"),3200);
+      toast("🔥 RUSH HOUR! Der Laden ist sehr voll!");
+    }
+    if(rushActive>0){
+      rushActive-=dt; rushSpawnTimer-=dt;
+      if(rushSpawnLeft>0 && rushSpawnTimer<=0){rushSpawnTimer=1.1;rushSpawnLeft--;spawnCustomer(true);}
+    }
     spawnTimer -= dt;
-    const maxCustomers = S.expansions.shop2 ? 6 : 3;
+    const boost=activeAdBoost();
+    const maxCustomers = (S.expansions.shop2 ? 6 : 3) + (rushActive>0?14:0) + Math.floor(boost);
     if (spawnTimer <= 0){
-      const interval = (S.expansions.shop2 ? 3.2 : 6) * (S.expansions.light ? 0.8 : 1);
+      const interval = (S.expansions.shop2 ? 3.2 : 6) * (S.expansions.light ? 0.8 : 1) / boost / (rushActive>0?3:1);
       spawnTimer = interval * (0.7 + Math.random()*0.6);
-      if (customers.length < maxCustomers) spawnCustomer();
+      if (customers.length < maxCustomers) spawnCustomer(rushActive>0);
     }
     /* Helden-Events: fällige Events kommen in die Warteschlange und starten
        erst, wenn kein anderes Helden-Event mehr läuft. */
@@ -2598,7 +2845,7 @@ if (typeof THREE === "undefined"){
   document.getElementById("startBtn").disabled = true;
 } else {
   buildScene();
-  buildBuildingAnnex(); buildSecondFloor(); refreshPackages();
+  buildBuildingAnnex(); buildSecondFloor(); buildStorageRoom(); refreshPackages(); applyDesign();
   buildNewYear2027({bw:6.4,bannerY:3.02,backZ:-5.9,halfW:7.4,frontZ:6,sideX:-7.9,sideZ:-3.4,sideRy:Math.PI/2,corners:[[-7.1,-5.2],[7.1,-5.2],[-7.1,5.2],[7.1,5.2]],garlands:[-3.4,0.4,3.8],table:[-6.9,4.9]});
   updateHud();
   loop();
