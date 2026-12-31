@@ -2532,17 +2532,25 @@ function resetSave(){
 
 /* ================= Admin (versteckt) ================= */
 let adminUnlocked = false;
+let adminResetAsking = false;
 async function hashCode(code){
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("lsd-admin:" + code));
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,"0")).join("");
 }
 function adminHtml(){
   const hasCode = !!localStorage.getItem(ADMIN_KEY);
+  if (adminResetAsking){
+    return `<div class="closeRow"><h2>🔑 Admin-Code zurücksetzen?</h2><button class="btn small" onclick="adminResetAsking=false;renderPanel()">✕</button></div>
+      <p class="sub">Admin-Code wirklich zurücksetzen? Der alte Code wird ungültig und du setzt danach einen neuen Code. Dein Spielstand, Charakter, Geld, Level und alles andere bleiben erhalten.</p>
+      <button class="btn gold" style="width:100%;margin-bottom:8px" onclick="adminResetConfirm()">Ja, zurücksetzen</button>
+      <button class="btn" style="width:100%" onclick="adminResetAsking=false;renderPanel()">Abbrechen</button>`;
+  }
   if (!adminUnlocked){
     return `<div class="closeRow"><h2>🔐 Admin</h2><button class="btn small" onclick="closePanel()">✕</button></div>
       <p class="sub">${hasCode ? "Admin-Code eingeben:" : "Erstes Mal: Lege deinen geheimen Admin-Code fest. Nur du kennst ihn – schreib ihn dir auf!"}</p>
       <input type="password" id="adminCode" placeholder="Admin-Code" autocomplete="off">
-      <button class="btn gold" style="width:100%" onclick="adminLogin()">${hasCode ? "Einloggen" : "Code festlegen"}</button>`;
+      <button class="btn gold" style="width:100%" onclick="adminLogin()">${hasCode ? "Einloggen" : "Code festlegen"}</button>
+      ${hasCode ? `<button class="btn" style="width:100%;margin-top:8px" onclick="adminResetAsk()">Code vergessen? Neuen Code setzen</button>` : ""}`;
   }
   return `<div class="closeRow"><h2>🔐 Admin-Menü</h2><button class="btn small" onclick="closePanel()">✕</button></div>
     <p class="sub">Geld: ${fmt(S.money)} · XP: ${S.xp.toLocaleString("de-CH")} · Level ${levelOf(S.xp)}</p>
@@ -2555,7 +2563,20 @@ function adminHtml(){
     <div class="row"><div class="grow"><div class="name">Level setzen (1–40)</div></div>
       <input type="number" id="adminLevel" min="1" max="40" value="${levelOf(S.xp)}" style="width:80px;margin:0">
       <button class="btn small gold" onclick="adminSetLevel()">OK</button></div>
+    <button class="btn" style="width:100%;margin-bottom:8px" onclick="adminResetAsk()">Code vergessen? Neuen Code setzen</button>
     <button class="btn" style="width:100%" onclick="adminUnlocked=false;closePanel()">Admin abmelden</button>`;
+}
+function adminResetAsk(){
+  adminResetAsking = true;
+  renderPanel();
+}
+function adminResetConfirm(){
+  localStorage.removeItem(ADMIN_KEY);
+  adminUnlocked = false;
+  adminResetAsking = false;
+  toast("🔑 Alter Admin-Code gelöscht – setze jetzt einen neuen Code. Spielstand bleibt erhalten.");
+  renderPanel();
+  setTimeout(() => { const el = document.getElementById("adminCode"); if (el) el.focus(); }, 50);
 }
 async function adminLogin(){
   const code = document.getElementById("adminCode").value.trim();
