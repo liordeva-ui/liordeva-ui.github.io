@@ -254,7 +254,7 @@
   <div class="card">
     <div class="welcomeWord">🎆 Frohes neues Jahr 2027! 🎆</div><div class="welcomeWord">Herzlich willkommen</div>
     <h1>LSD Game</h1>
-    <p>Baue dein Parfüm-Imperium auf: Bestelle Parfüms am Computer, fülle die Regale,
+    <p>Baue dein Parfüm-Imperium auf: Bestelle Parfüms im Bestellen-Menü, fülle die Regale,
        bediene Kunden und steige bis Level 40 auf. Pro Verkauf gibt es 1'000 XP!</p>
     <button id="startBtn" class="btn gold">▶ Spiel starten</button><br>
     <a class="backLink" href="index.html">← Zurück zu Lioris Games</a>
@@ -784,7 +784,6 @@ function buildScene(){
   buildCounter();
   buildSelfCheckout();
   buildNewPosters(scene);
-  buildComputer();
   buildStorage();
   buildTable(-0.6, 0.55, true);
   buildPicture();
@@ -1063,42 +1062,6 @@ function buyAd(id){
   save(); updateHud(); renderPanel();
 }
 function activeAdBoost(){return Date.now()<S.adUntil?S.adBoost:1;}
-function buildComputer(){
-  const g = new THREE.Group(); g.position.set(7.15,0,0); g.rotation.y = -Math.PI/2; scene.add(g);
-  box(1.9,0.08,0.75,C.darkWood,0,0.78,0,g);
-  [[-0.85,-0.3],[0.85,-0.3],[-0.85,0.3],[0.85,0.3]].forEach(p =>
-    box(0.09,0.78,0.09,C.darkWood,p[0],0.39,p[1],g));
-  box(0.92,0.58,0.05,0x15181d,0,1.28,-0.18,g);
-  const screenTex = canvasTex(640,400,gr => {
-    gr.fillStyle = "#241a10"; gr.fillRect(0,0,640,400);
-    gr.strokeStyle = "#c9a227"; gr.lineWidth = 6; gr.strokeRect(12,12,616,376);
-    gr.fillStyle = "#e8c87a"; gr.textAlign = "center";
-    gr.font = "700 52px Georgia, serif"; gr.fillText("Parfüm bestellen",320,74);
-    const cols = ["#f7d154","#2e7fd9","#14665a","#d94f70","#e8b13c","#c1122f"];
-    cols.forEach((col,i) => {
-      const x = 70 + (i%3)*185, y = 115 + Math.floor(i/3)*135;
-      gr.fillStyle = "#2e2115"; gr.fillRect(x,y,150,115);
-      gr.strokeStyle = "#6e5426"; gr.lineWidth = 3; gr.strokeRect(x,y,150,115);
-      gr.fillStyle = col; gr.fillRect(x+52,y+28,46,64);
-      gr.fillStyle = "#c9a227"; gr.fillRect(x+64,y+10,22,18);
-    });
-  });
-  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.86,0.52),
-    new THREE.MeshBasicMaterial({map:screenTex}));
-  scr.position.set(0,1.28,-0.15); g.add(scr);
-  cyl(0.05,0.07,0.22,0x15181d,0,0.93,-0.18,g,10);
-  box(0.72,0.035,0.26,0x222831,0,0.84,0.16,g);
-  const mouse = sph(0.055,0x222831,0.55,0.85,0.16,g); mouse.scale.set(1,0.55,1.5);
-  /* bordeaux Stuhl x~6.4 */
-  const chair = new THREE.Group(); chair.position.set(6.4,0,0); chair.rotation.y = Math.PI/2; scene.add(chair);
-  box(0.52,0.09,0.5,0x7f1d2d,0,0.5,0,chair);
-  box(0.52,0.62,0.09,0x7f1d2d,0,0.9,-0.24,chair);
-  cyl(0.04,0.04,0.5,0x555b63,0,0.25,0,chair,10);
-  cyl(0.3,0.34,0.05,0x33383f,0,0.03,0,chair,18);
-  const sign = makePlaque("BESTELLEN",1.3,0.36);
-  sign.position.set(7.9,2.15,0); sign.rotation.y = -Math.PI/2; scene.add(sign);
-}
-
 function buildStorage(){
   /* Kleines Lager linke Wand (-7.2, z=-1.6), Front +x, bewusst kleiner als Original */
   const g = new THREE.Group(); g.position.set(-7.55,0,-1.6); g.rotation.y = Math.PI/2; scene.add(g);
@@ -1729,7 +1692,7 @@ function updateHud(){
     (next ? Math.min(100, (S.xp-cur)/(next-cur)*100) : 100) + "%";
   const goal = document.getElementById("goal");
   if (shelfTotal() === 0 && warehouseUsed() === 0)
-    goal.textContent = "🎯 Ziel: Bestelle Parfüms am Computer (Bestellen), dann Regale füllen (Lager).";
+    goal.textContent = "🎯 Ziel: Bestelle Parfüms über den Bestellen-Button, dann Regale füllen (Lager).";
   else if (shelfTotal() === 0)
     goal.textContent = "🎯 Ziel: Fülle die Regale im Lager, damit Kunden kaufen können.";
   else if (lvl < 40)
@@ -1766,7 +1729,7 @@ function order(productId, qty){
   }
   S.money -= cost;
   pending.push({product:productId, qty, at:playTime + 8});
-  toast("🖥️ Bestellt: " + qty + "× " + p.name + " – Lieferung in ca. 8 Sekunden ins Lager.");
+  toast("🛒 Bestellt: " + qty + "× " + p.name + " – Lieferung in ca. 8 Sekunden ins Lager.");
   save(); updateHud(); renderPanel();
 }
 function fillShelves(){
@@ -2314,7 +2277,7 @@ function renderPanel(){
   const lvl = levelOf(S.xp);
   let html = "";
   if (openPanel === "order"){
-    html = `<div class="closeRow"><h2>🖥️ Computer – Bestellen</h2><button class="btn small" onclick="closePanel()">✕</button></div>
+    html = `<div class="closeRow"><h2>🛒 Bestellen</h2><button class="btn small" onclick="closePanel()">✕</button></div>
       <p class="sub">Geld: <b>${fmt(S.money)}</b> · Lager: ${warehouseUsed()}/${S.warehouseCap} · Lieferung ca. 8 Sekunden</p>`;
     PRODUCTS.forEach(p => {
       const unlocked = lvl >= p.level && (!p.ownBrand || S.expansions.brand);
@@ -2335,7 +2298,7 @@ function renderPanel(){
       <p class="sub">Im Lager: ${warehouseUsed()}/${S.warehouseCap} · In Regalen: ${shelfTotal()}/${S.shelves.length*SHELF_CAP}
       (${S.shelves.length} Regale)</p>
       <button class="btn gold" style="width:100%;margin-bottom:12px" onclick="fillShelves()">🧴 Alle Regale füllen</button>`;
-    if (!ids.length) html += `<p class="sub">Das Lager ist leer. Bestelle Parfüms am Computer (Bestellen).</p>`;
+    if (!ids.length) html += `<p class="sub">Das Lager ist leer. Bestelle Parfüms über den Bestellen-Button.</p>`;
     ids.forEach(id => {
       const p = prod(id);
       html += `<div class="row"><div class="bottle" style="background:${hex(p.color)}"></div>
@@ -2400,7 +2363,7 @@ function renderPanel(){
     html = `<div class="closeRow"><h2>❓ Hilfe</h2><button class="btn small" onclick="closePanel()">✕</button></div>
       <p class="sub" style="line-height:1.65">
       👀 <b>Ego-Perspektive:</b> Du siehst durch die Augen deiner Figur. Handy: Joystick links unten laufen und gleichzeitig mit dem anderen Finger wischen = Kamera bewegen. PC: WASD/Pfeiltasten laufen, Maus ziehen = umschauen.<br>
-      🖥️ <b>Bestellen:</b> Parfüms kaufen, Lieferung kommt ins Lager.<br>
+      🛒 <b>Bestellen:</b> Parfüms kaufen, Lieferung kommt ins Lager.<br>
       📦 <b>Lager:</b> „Alle Regale füllen“ drücken, damit Kunden kaufen können.<br>
       💵 <b>Kassieren:</b> Wenn ein Kunde an der Kasse wartet. Manche kaufen 1, manche 3–4 Parfüms. Pro Verkauf +1'000 XP.<br>
       ⭐ <b>Level 1–40:</b> Jedes Level schaltet teurere Parfüms frei, bis CHF 4'800'000 auf Level 40. Boni: Level 10 CHF 100'000, Level 20 CHF 250'000, Level 30 CHF 1'000'000, Level 40 CHF 2'500'000.<br>🎨 <b>Design:</b> Wandfarbe und Boden im Design-Menü wählen.<br>📣 <b>Werbung:</b> Plakat, Radio, Social Media oder TV kaufen = mehr Kunden.<br>🔥 <b>Rush Hour:</b> Alle 10 Minuten ist der Laden sehr voll.<br>🧾 <b>Self-Checkout:</b> Viele Kunden zahlen selbst an der Selbstkasse rechts.<br>🏭 <b>Lagerraum:</b> Ab Level 40 im Ausbau kaufen, +500 Lagerplätze.<br>🏢 <b>Gebäude:</b> Im Ausbau kannst du das Gebäude 3× vergrössern (ab Level 5/10/15), dann passen mehr Regale rein.<br>🏬 <b>Zweite Etage:</b> Ab Level 30 im Ausbau für CHF 3'000'000 bauen – oben passen +6 Regale hin. Mit dem ⬆️-Button links gehst du die Treppe hoch und wieder runter. Kunden und Helden kaufen auch die Regale oben leer.<br>📦 <b>Pakete verpacken:</b> Im Pakete-Menü Parfüms aus dem Lager verpacken und versenden = Geld + 1'000 XP pro Paket.<br>
