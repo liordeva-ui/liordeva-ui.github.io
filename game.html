@@ -1288,13 +1288,48 @@ function buildSecondFloor(){
     const pt = new THREE.PointLight(0xffdfae, 0.55, 11);
     pt.position.set(x,Y+3.35,0.6); floor2Group.add(pt);
   });
-  /* Treppe links entlang der Wand vom Erdgeschoss hoch */
-  for (let i=0;i<14;i++){
-    box(1.5,0.14,0.62,C.board,-7.0,0.22+i*(Y/14),4.6-i*0.62,floor2Group);
+  /* Treppe links: holz-schwarz/gold wie Regale, echte Stufen, festes Geländer */
+  const steps=14, rise=Y/steps, run=0.62, stairX=-7.0, stairW=1.5, z0=4.6;
+  /* Wangen (Seitenbalken) unter den Stufen, sauber geneigt */
+  const slope=Math.atan2(Y,steps*run), slopeLen=Math.hypot(Y,steps*run);
+  [-7.82,-6.18].forEach(x=>{
+    const wange=box(0.12,0.55,slopeLen+0.4,C.darkWood,x,Y/2-0.18,z0-(steps*run)/2+0.31,floor2Group);
+    wange.rotation.x=slope;
+    const trim=box(0.14,0.06,slopeLen+0.4,C.gold,x,Y/2+0.12,z0-(steps*run)/2+0.31,floor2Group);
+    trim.rotation.x=slope;
+  });
+  /* Unterbau-Panel, damit nichts schwebt */
+  const under=box(1.44,0.1,slopeLen,C.shelfBack,stairX,Y/2-0.42,z0-(steps*run)/2+0.31,floor2Group);
+  under.rotation.x=slope;
+  for (let i=0;i<steps;i++){
+    const topY=(i+1)*rise, z=z0-i*run;
+    /* Setzstufe (senkrecht) + Trittstufe (waagrecht) */
+    box(stairW,rise,0.08,C.shelfBack,stairX,topY-rise/2,z+run/2-0.04,floor2Group);
+    box(stairW,0.09,run+0.06,C.board,stairX,topY-0.045,z,floor2Group);
+    /* Goldene Stufenkante */
+    box(stairW,0.035,0.05,C.gold,stairX,topY-0.02,z+run/2+0.01,floor2Group);
+    /* Geländerpfosten auf jeder 2. Stufe, fest auf der Stufe */
+    if (i%2===0 || i===steps-1){
+      cyl(0.04,0.05,0.95,C.darkWood,-6.24,topY+0.475,z,floor2Group,10);
+      sph(0.065,C.gold,-6.24,topY+0.98,z,floor2Group);
+    }
   }
-  for (let i=0;i<8;i++) cyl(0.035,0.035,0.95,C.gold,-6.2,0.7+i*(Y/8),4.4-i*1.05,floor2Group,8);
-  const rail = box(0.07,0.07,9.2,C.gold,-6.2,Y/2+1.05,0.4,floor2Group);
-  rail.rotation.x = Math.atan2(Y,8.4);
+  /* Handlauf exakt auf den Pfosten, plus Mittelstab */
+  const railLen=Math.hypot(Y-rise,(steps-1)*run)+0.5;
+  const rail=box(0.09,0.09,railLen,C.darkWood,-6.24,(rise+Y)/2+0.98,z0-((steps-1)*run)/2,floor2Group);
+  rail.rotation.x=Math.atan2(Y-rise,(steps-1)*run);
+  const railGold=box(0.1,0.03,railLen,C.gold,-6.24,(rise+Y)/2+1.04,z0-((steps-1)*run)/2,floor2Group);
+  railGold.rotation.x=rail.rotation.x;
+  const mid=box(0.045,0.045,railLen,C.gold,-6.24,(rise+Y)/2+0.52,z0-((steps-1)*run)/2,floor2Group);
+  mid.rotation.x=rail.rotation.x;
+  /* Antrittspfosten unten + Podest oben, sauberer Übergang in 2. Etage */
+  cyl(0.07,0.09,1.15,C.darkWood,-6.24,0.575,z0+0.35,floor2Group,12);
+  sph(0.11,C.gold,-6.24,1.2,z0+0.35,floor2Group);
+  box(1.7,0.14,1.5,C.board,stairX,Y-0.07,z0-steps*run-0.35,floor2Group);
+  box(1.7,0.04,0.06,C.gold,stairX,Y+0.01,z0-steps*run+0.38,floor2Group);
+  /* Galerie-Geländer oben an der Treppenöffnung, mit Pfosten auf dem Boden */
+  cyl(0.07,0.09,1.1,C.darkWood,-6.24,Y+0.55,-4.35,floor2Group,12);
+  sph(0.11,C.gold,-6.24,Y+1.15,-4.35,floor2Group);
   const tsign = makePlaque("⬆ 2. ETAGE", 1.9, 0.42);
   tsign.position.set(-7.9,2.6,4.9); tsign.rotation.y = Math.PI/2; floor2Group.add(tsign);
   /* Galerie-Geländer und Teppich oben */
